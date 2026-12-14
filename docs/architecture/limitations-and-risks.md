@@ -42,14 +42,16 @@ Every credible engineering specification states clearly what the system **cannot
 * **Thermal & Out-of-Band Noise Folding:** Bandpass sampling folds broadband noise from every Nyquist zone into the first zone (Vaughan et al., 1991; Shanto, 2026). The `M1967D` SAW filter and post-SAW buffer must suppress out-of-band noise before the ADC input; otherwise, the receiver noise figure degrades roughly by $10\log_{10}(M_{\text{zones}})$ dB.
 * **Aperture Jitter Sensitivity:** At $f_{\text{IF}} \approx 45\text{ MHz}$, an internal FPGA PLL with $\sigma_t \approx 150\text{ ps}$ RMS jitter caps theoretical SNR near **27 dB**, completely wasting a 12-bit ADC (~74 dB ideal SQNR). An external crystal oscillator ($\sigma_t < 1\text{–}2\text{ ps}$ RMS) is mandatory to preserve >65 dB SNR.
 
-### L6. iCESugar-Pro v1.3 + Dock Pinout & Bank Voltage Limits
-* **Pinout Verification Gate:** While core SODIMM signals (`P6` 25 MHz clock, `B9`/`A9` iCELink UART, `A11`/`B11`/`A12` RGB LED, SDRAM, SPI Flash) are verified from `wuxx/icesugar-pro`, **ExtBoard/Dock PMOD and expansion header pins MUST NOT be guessed**. Every dock pin assignment must be cross-checked against `schematic/iCESugar-Pro-v1.3.pdf`, `doc/eDM-200P.pdf`, and physical continuity testing before flashing a bitstream.
-* **IO Bank Standards:** All user I/Os on the iCESugar-Pro SODIMM banks default to `LVCMOS33` (3.3 V). Connecting 5 V signals (e.g., 5 V I2C or 5 V ADC logic) directly to ECP5 or ESP32-P4 pins will damage the silicon; level shifters or 3.3 V pull-ups are mandatory.
-* **ECP5-25F Resource Ceiling:** `LFE5U-25F` provides 24,288 LUT4, 56 EBR (1,008 Kbit), and 28 sysDSP 18×18 slices. Single-channel DDC (CORDIC NCO + 3–5 stage CIC + symmetric compensation FIR + Gray FIFO + SPI/PARLIO framer) fits comfortably (<25% LUTs and DSPs), whereas wide multi-channel FFT channelizers or full on-chip wideband demodulators will require resource folding or upgrading to `LFE5U-45F`/`85F` or Xilinx/Gowin targets.
+### L6. iCESugar-Pro v1.3 + Dock & Colorlight i9+ `XC7A50T` Pinout Limits
+* **Pinout Verification Gate:** While core SODIMM signals (`P6` 25 MHz clock, `B9`/`A9` iCELink UART, `A11`/`B11`/`A12` RGB LED) are verified from `wuxx/icesugar-pro`, **ExtBoard/Dock PMOD and expansion header pins MUST NOT be guessed**. Every dock pin assignment must be cross-checked against `schematic/iCESugar-Pro-v1.3.pdf` / `schematic/i9plus-extboard.pdf` and physical continuity testing before flashing a bitstream.
+* **IO Bank Standards:** User I/Os on both target docks default to `LVCMOS33` (3.3 V). Connecting 5 V signals directly to ECP5, Artix-7, or ESP32-P4 pins will damage the silicon; level shifters or 3.3 V pull-ups are mandatory.
+* **ECP5-25F Resource Ceiling:** `LFE5U-25F` provides 24,288 LUT4, 56 EBR (1,008 Kbit), and 28 sysDSP 18×18 slices. Single-channel DDC fits comfortably (<25% LUTs and DSPs), whereas wide multi-channel channelizers or QR-RLS arrays target higher-capacity platforms such as `XC7A50T` (120 `DSP48E1`).
 
 ---
 
-## 4. Non-Goals & Regulatory Scope
+## 4. Legal, Regulatory & Non-Goal Boundaries (See Also `LEGAL.md`)
 
-* **Receive-Only Architecture (RX-Only):** OpenStrata v0.x is strictly a **passive receiver** architecture. RF transmission (TX), power amplifiers, and regulatory spectral mask compliance (ANATEL / FCC / ETSI) are explicitly out of scope.
-* **No Copyleft Contamination:** Third-party GPL/AGPL SDR codebases (e.g., GNU Radio blocks or GPL FPGA cores) may be consulted for mathematical algorithms only in clean-room fashion; their source code must never be copied into OpenStrata.
+* **Strictly Passive Receive-Only (RX-Only):** OpenStrata is exclusively a passive receiver architecture for lawful academic, scientific, and low-BOM DSP experimentation. It contains **zero** RF transmit (TX) hardware/gateware, power amplifiers, jamming, spoofing, or replay mechanisms.
+* **Unintentional Radiator (LO Shielding) Hygiene:** Superheterodyne tuners contain an internal Local Oscillator; keeping the original metal shielding can intact and bonded to ground is mandatory to avoid spurious emissions or interference to nearby equipment.
+* **Zero Decryption / Access Bypass:** OpenStrata includes zero cryptographic-breaking or restricted-communication interception features; users are solely responsible for obeying telecommunications secrecy and spectrum laws (**ANATEL** / **Lei nº 9.472/1997** in Brazil, **FCC**, **ETSI**, and **ITU** rules). Full legal terms and liability disclaimers are codified in **[LEGAL.md](../../LEGAL.md)**.
+* **No Copyleft Contamination:** Third-party GPL/AGPL SDR codebases may be consulted for mathematical algorithms only in clean-room fashion; their source code must never be copied into OpenStrata (`MIT OR Apache-2.0`).

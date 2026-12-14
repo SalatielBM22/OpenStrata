@@ -2,7 +2,7 @@
 
 > **Status:** `[WIP, Work In Progress]` — Architecture, contracts, engineering invariants, advanced DSP research, hardware dossiers, and scoping literature review phase. **No implementation code is committed yet.** All subsystems are governed by contract-first specifications and five mandatory engineering gates before RTL or firmware authoring begins.
 >
-> **Legal & Regulatory Scope (`RX-Only`):** OpenStrata is strictly an **educational and scientific research project** exploring DSP limits on low-cost hardware (BOM) in **passive Receive-Only (RX-Only)** mode. See [`LEGAL.md`](LEGAL.md) and [`NOTICE`](NOTICE) for mandatory regulatory compliance and liability terms.
+> **Legal & Regulatory Scope:** **Strictly Passive Receive-Only (RX-Only)** for lawful academic, scientific, and low-BOM DSP research. Zero transmit (TX), jamming, spoofing, or decryption capabilities. See **[LEGAL.md](LEGAL.md)** before using or modifying this repository.
 
 **OpenStrata** is a portable, contract-first, hybrid Software-Defined Radio (SDR) platform architecture designed to decouple **RF front-ends**, **multi-vendor FPGA digital down-conversion (DDC)**, **host/MCU real-time DSP kernels**, and **network/UI transports** behind strict, machine-checkable interfaces.
 
@@ -36,15 +36,14 @@ Its reference bring-up pairs a salvaged superheterodyne TV can tuner (FI12xx-cla
 ```text
 OpenStrata/
 ├── README.md                                       # Project entry point [WIP]
-├── LEGAL.md                                        # Regulatory scope, RX-only covenant & liability disclaimer
-├── NOTICE                                          # Apache-2.0 attribution & regulatory notice
+├── LEGAL.md                                        # Regulatory scope, RX-only boundary & liability notice
 ├── CONTRIBUTING.md                                 # Engineering gates, file budgets, contract workflow
 ├── LICENSE-MIT / LICENSE-APACHE                    # Dual-licensed MIT OR Apache-2.0
 ├── docs/
 │   ├── architecture/
 │   │   ├── overview.md                             # 5-layer architecture, DSP/RTL split, DMA/RTOS model
 │   │   ├── variants-and-invariants.md              # Explicit system invariants & variation axes
-│   │   ├── limitations-and-risks.md                # Physical, silicon, RF, and ecosystem limitations
+│   │   ├── limitations-and-risks.md                # Physical, silicon, RF, legal, and ecosystem limitations
 │   │   ├── contracts-and-interfaces.md             # Contract-first boundaries & API design rules
 │   │   └── glossary.md                             # Ubiquitous language, physical units & error taxonomy
 │   ├── dsp/
@@ -95,10 +94,10 @@ OpenStrata/
 
 | Document | Purpose |
 | :--- | :--- |
-| [Legal & Regulatory Scope (`LEGAL.md`)](LEGAL.md) | Educational/BOM research scope, passive RX-only covenant, and liability protection |
+| [Legal & Regulatory Notice](LEGAL.md) | Lawful low-BOM academic scope, RX-only boundary, ANATEL/ITU context & liability disclaimer |
 | [Architecture Overview](docs/architecture/overview.md) | 5-layer topology, RF/FPGA/MCU partitioning, DMA coherency, algorithm swapping |
 | [Variants & Invariants](docs/architecture/variants-and-invariants.md) | Hard non-negotiable invariants vs. explicit variation axes |
-| [Limitations & Risks](docs/architecture/limitations-and-risks.md) | Silicon, analog front-end, timing, jitter, and ecosystem constraints |
+| [Limitations & Risks](docs/architecture/limitations-and-risks.md) | Silicon, analog front-end, timing, jitter, legal, and ecosystem constraints |
 | [Contracts & Interfaces](docs/architecture/contracts-and-interfaces.md) | Boundary authority, SystemRDL/AXI4-S/VITA-49/Postcard contracts, change protocol |
 | [Ubiquitous Glossary](docs/architecture/glossary.md) | Canonical vocabulary, SI units, fixed-point formats, error semantics |
 | [Advanced & Modern DSP Research](docs/dsp/advanced-dsp-research.md) | FIR/phase synthesis, Farrow/ASRC/GPR/CS, QR-RLS/Kalman/DOA, TF/wavelets/MMSE-LSA |
@@ -109,14 +108,17 @@ OpenStrata/
 
 ---
 
-## Legal, Regulatory & Licensing Notice
+## Legal & Liability Summary
+
+OpenStrata is provided strictly **"AS IS"** for lawful educational, scientific, and experimental low-BOM DSP study. It is a **passive receive-only (RX-only)** architecture with zero RF transmission, jamming, spoofing, or decryption functionality. Users are solely responsible for complying with local telecommunications and privacy regulations (including **ANATEL** and **Lei nº 9.472/1997** in Brazil, **FCC**, and **ETSI** rules). The author and maintainers assume zero liability for third-party hardware builds, modifications, or unlawful misuse. Full details in **[LEGAL.md](LEGAL.md)**.
+
+---
+
+## Licensing
 
 OpenStrata is dual-licensed under either of:
 
 * **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE))
 * **MIT License** ([LICENSE-MIT](LICENSE-MIT))
 
-at your option, accompanied by [`NOTICE`](NOTICE) and [`LEGAL.md`](LEGAL.md).
-
-* **Passive Receive-Only (`RX-Only`) Research:** OpenStrata is strictly a scientific and educational project studying DSP limits on low-cost hardware (BOM). It contains zero RF transmission (`TX`) capability.
-* **User Responsibility:** Any user who builds hardware, modifies software/gateware, or connects antennas bears sole legal, civil, administrative, and criminal responsibility for complying with spectrum, telecommunications, and privacy regulations in their jurisdiction (including ANATEL regulations and Brazilian federal law). See [`LEGAL.md`](LEGAL.md) for the complete disclaimer and terms.
+at your option. Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this repository shall be dual-licensed as above, without any additional terms or conditions.
