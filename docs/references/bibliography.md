@@ -2,78 +2,145 @@
 
 > **Status:** `[WIP, Work In Progress]` — Verified Reference Registry (Zero Fabricated Citations)
 
-All references below are separated strictly into **Peer-Reviewed International Literature**, **Preprints (`[Preprint]`)**, **Brazilian National Academic Literature (CAPES / BDTD / SBrT / Public Universities)**, **Normative Engineering Standards**, and **Official Hardware & Ecosystem Documentation**.
+All references below are separated strictly into **Peer-Reviewed International Literature**, **Preprints (`[Preprint]`)**, **Brazilian National Academic Literature (CAPES / BDTD / SBrT / Public Universities)**, and **Normative Engineering Standards**.
 
 ---
 
-## 1. Peer-Reviewed International Literature (SDR, DSP, VLSI & Systems)
+## 1. Peer-Reviewed International Literature
 
 ### 1.1 Software-Defined Radio, Bandpass Sampling & RF Engineering
 1. **Mitola, J.** (1995). *The software radio architecture*. IEEE Communications Magazine, 33(5), 26–38. DOI: `10.1109/35.393001`.
 2. **Vaughan, R. G., Scott, N. L., & White, D. R.** (1991). *The theory of bandpass sampling*. IEEE Transactions on Signal Processing, 39(9), 1973–1984.
-3. **Volz, D., Koch, A., & Bloessl, B.** (2023). *Software-Defined Wireless Communication Systems for Heterogeneous Architectures* (FutureSDR + FPGA Offload Demo). Proceedings of the 29th Annual International Conference on Mobile Computing and Networking (ACM MobiCom '23), Madrid, Spain. DOI: `10.1145/3570361.3614084`.
-4. **Hao, J., Wang, G., Wang, H., Wang, L., & Liu, X.** (2023). *Low-Complexity Digital Channelizer Design for Software Defined Radio*. IEICE Transactions on Fundamentals of Electronics, Communications and Computer Sciences, E107.A(1). DOI: `10.1587/transfun.2022eap1166`.
-5. **Pozar, D. M.** (2012). *Microwave Engineering* (4th ed.). John Wiley & Sons. *(Transmission lines, Smith Chart matching, S-parameters, Friis noise figure, IIP3/SFDR)*.
-6. **Bogatin, E.** (2018). *Signal and Power Integrity — Simplified* (3rd ed.). Prentice Hall. *(High-speed digital interconnect length rules, return planes, bounce diagrams, termination)*.
+3. **Volz, D., Koch, A., & Bloessl, B.** (2023). *Software-Defined Wireless Communication Systems for Heterogeneous Architectures* (FutureSDR + FPGA Offload Demo). Proc. ACM MobiCom '23, Madrid. DOI: `10.1145/3570361.3614084`.
+4. **Hao, J., Wang, G., Wang, H., Wang, L., & Liu, X.** (2023). *Low-Complexity Digital Channelizer Design for Software Defined Radio*. IEICE Trans. Fundamentals, E107.A(1). DOI: `10.1587/transfun.2022eap1166`.
+5. **Pozar, D. M.** (2012). *Microwave Engineering* (4th ed.). John Wiley & Sons.
+6. **Bogatin, E.** (2018). *Signal and Power Integrity — Simplified* (3rd ed.). Prentice Hall.
 
-### 1.2 Multirate DSP, FPGA VLSI, CIC, CORDIC & Numerical Analysis
-7. **Hogenauer, E. B.** (1981). *An economical class of digital filters for decimation and interpolation*. IEEE Transactions on Acoustics, Speech, and Signal Processing, 29(2), 155–162. DOI: `10.1109/TASSP.1981.1163535`.
-8. **Kwentus, A. Y., Jiang, Z., & Willson, A. N., Jr.** (1997). *Application of filter sharpening to cascaded integrator-comb decimation filters*. IEEE Transactions on Signal Processing, 45(2), 457–467.
-9. **Meher, P. K., Valls, J., Juang, T.-B., Sridharan, K., & Maharatna, K.** (2009). *50 Years of CORDIC: Algorithms, Architectures, and Applications*. IEEE Transactions on Circuits and Systems I: Regular Papers, 56(9), 1893–1907. DOI: `10.1109/TCSI.2009.2025803`.
-10. **Parhi, K. K.** (1999). *VLSI Digital Signal Processing Systems: Design and Implementation*. John Wiley & Sons. *(Iteration bound $T_\infty$, retiming, folding/unfolding, systolic arrays)*.
-11. **Oppenheim, A. V., & Schafer, R. W.** (2009). *Discrete-Time Signal Processing* (3rd ed.). Prentice Hall.
-12. **Lipshitz, S. P., Wannamaker, R. A., & Vanderkooy, J.** (1992). *Quantization and Dither: A Theoretical Survey*. Journal of the Audio Engineering Society (JAES), 40(5), 355–375.
-13. **Orchard, H. J., & Willson, A. N., Jr.** (2003). *On the computation of a minimum-phase spectral factor*. IEEE Transactions on Circuits and Systems I, 50(3), 365–375.
-14. **Frigo, M., & Johnson, S. G.** (2005). *The Design and Implementation of FFTW3*. Proceedings of the IEEE, 93(2), 216–231. DOI: `10.1109/JPROC.2004.840301`.
-15. **Muller, J.-M., et al.** (2018). *Handbook of Floating-Point Arithmetic* (2nd ed.). Birkhäuser.
-16. **Joldes, M., Muller, J.-M., & Popescu, V.** (2017). *Tight and Rigorous Error Bounds for Basic Building Blocks of Double-Word Arithmetic*. ACM Transactions on Mathematical Software (TOMS), 44(2). DOI: `10.1145/3121432`.
+### 1.2 Modern FIR Synthesis, Phase Engineering, Spectral Factorization & Multirate VLSI
+7. **Hogenauer, E. B.** (1981). *An economical class of digital filters for decimation and interpolation*. IEEE TASSP, 29(2), 155–162. DOI: `10.1109/TASSP.1981.1163535`.
+8. **Kwentus, A. Y., Jiang, Z., & Willson, A. N., Jr.** (1997). *Application of filter sharpening to cascaded integrator-comb decimation filters*. IEEE TSP, 45(2), 457–467.
+9. **Filip, S.-I.** (2016). *A Robust and Scalable Implementation of the Parks–McClellan Algorithm for Designing FIR Filters*. ACM TOMS, 43(1). DOI: `10.1145/2904902`.
+10. **Burrus, C. S., Barreto, J. A., & Selesnick, I. W.** (1994). *Iterative Reweighted Least-Squares Design of FIR Filters*. IEEE TSP, 42(11), 2926–2936.
+11. **Herrmann, O., & Schüssler, H. W.** (1970). *Design of nonrecursive digital filters with minimum phase*. Electronics Letters, 6(11), 329–330. DOI: `10.1049/el:19700232`.
+12. **Wu, S.-P., Boyd, S., & Vandenberghe, L.** (1996/1998). *FIR Filter Design via Semidefinite Programming and Spectral Factorization*. IEEE CDC 1996 / *Applied and Computational Control, Signals, and Circuits* (1998).
+13. **Mian, G. A., & Nainer, A. P.** (1982). *A fast procedure to design equiripple minimum-phase FIR filters*. IEEE TCAS, CAS-29(5), 327–331.
+14. **Pei, S.-C., & Jaw, S.-B.** (1989). *Computation of Discrete Hilbert Transform Through Fast Hartley Transform*. IEEE TCAS, 36(9), 1251–1252.
+15. **Damera-Venkata, N., Evans, B. L., & McCaslin, S. R.** (2000). *Design of Optimal Minimum-Phase Digital FIR Filters Using Discrete Hilbert Transforms*. IEEE TSP, 48(5), 1491–1495. DOI: `10.1109/78.840000`.
+16. **Orchard, H. J., & Willson, A. N., Jr.** (2003). *On the computation of a minimum-phase spectral factor*. IEEE TCAS-I, 50(3), 365–375.
+17. **Pei, S.-C., & Lin, H.-S.** (2006). *Minimum-Phase FIR Filter Design Using Real Cepstrum*. IEEE TCAS-II, 53(10), 1113–1117. DOI: `10.1109/TCSII.2006.882193`.
+18. **Olivier, J. C., & Barnard, E.** (2022). *Minimum-phase FIR spectral factorization via strictly positive-definite banded Cholesky*. IET Signal Processing. DOI: `10.1049/sil2.12166`.
+19. **Vaidyanathan, P. P., & Nguyen, T. Q.** (1987). *A "trick" for the design of FIR half-band filters*. IEEE TASSP, 35(4), 476–484.
+20. **Neuvo, Y., Dong, C.-Y., & Mitra, S. K.** (1984). *Interpolated finite impulse response filters*. IEEE TASSP, 32(3), 563–570.
+21. **Lim, Y. C.** (1986). *Frequency-response masking approach for the synthesis of sharp linear phase digital filters*. IEEE TCAS, 33(4), 357–364.
+22. **Mou, Z.-J., & Duhamel, P.** (1991). *Short-length FIR filters and their use in fast nonrecursive filtering*. IEEE TSP, 39(6), 1322–1332.
+23. **White, S. A.** (1989). *Applications of distributed arithmetic to digital signal processing: A tutorial review*. IEEE ASSP Mag., 6(3), 4–19. DOI: `10.1109/53.29648`.
+24. **Voronenko, Y., & Püschel, M.** (2007). *Multiplierless Multiple Constant Multiplication* (`Hcub`). ACM TALG, 3(2). DOI: `10.1145/1240233.1240234`.
+25. **Baran, T., Wei, D., & Oppenheim, A. V.** (2010). *Linear Programming Algorithms for Sparse Filter Design*. IEEE TSP, 58(3), 1605–1617.
+26. **Meher, P. K., Valls, J., Juang, T.-B., Sridharan, K., & Maharatna, K.** (2009). *50 Years of CORDIC: Algorithms, Architectures, and Applications*. IEEE TCAS-I, 56(9), 1893–1907. DOI: `10.1109/TCSI.2009.2025803`.
+27. **Parhi, K. K.** (1999). *VLSI Digital Signal Processing Systems: Design and Implementation*. John Wiley & Sons.
 
-### 1.3 FPGA CDC, Systems Architecture, Real-Time OS & Verification
-17. **Cummings, C. E.** (2002). *Simulation and Synthesis Techniques for Asynchronous FIFO Design*. Synopsys Users Group (SNUG), San Jose.
-18. **Cummings, C. E.** (2008). *Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog*. Synopsys Users Group (SNUG), Boston.
-19. **Parnas, D. L.** (1972). *On the Criteria To Be Used in Decomposing Systems into Modules*. Communications of the ACM, 15(12), 1053–1058. DOI: `10.1145/361598.361623`.
-20. **Ousterhout, J.** (2018). *A Philosophy of Software Design*. Yaknyam Press.
-21. **Evans, E.** (2003). *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley.
-22. **Cockburn, A.** (2005). *Hexagonal Architecture (Ports and Adapters)*.
-23. **King, A.** (2019). *Parse, Don't Validate*.
-24. **Wilhelm, R., et al.** (2008). *The Worst-Case Execution-Time Problem — Overview of Methods and Survey of Tools*. ACM Transactions on Embedded Computing Systems (TECS), 7(3), Article 36. DOI: `10.1145/1347375.1347389`.
-25. **Buttazzo, G. C.** (2011). *Hard Real-Time Computing Systems: Predictable Scheduling Algorithms and Applications* (3rd ed.). Springer.
-26. **Baker, T. P.** (1991). *Stack-Based Scheduling of Realtime Processes*. Real-Time Systems, 3(1), 67–99.
-27. **Jung, R., Dang, H.-H., Kang, J., & Dreyer, D.** (2020). *Stacked Borrows: An Aliasing Model for Rust*. Proceedings of the ACM on Programming Languages (POPL 2020). DOI: `10.1145/3371109`.
-28. **Serebryany, K., Bruening, D., Potapenko, A., & Vyukov, D.** (2012). *AddressSanitizer: A Fast Address Sanity Checker*. USENIX ATC '12.
+### 1.3 Interpolation, Arbitrary Resampling (ASRC), GPR & Sub-Nyquist Compressed Sensing
+28. **Farrow, C. W.** (1988). *A Continuously Variable Digital Delay Element*. Proc. IEEE ISCAS, 2641–2645.
+29. **Laakso, T. I., Välimäki, V., Karjalainen, M., & Laine, U. K.** (1996). *Splitting the Unit Delay*. IEEE Signal Processing Magazine, 13(1), 30–60. DOI: `10.1109/79.482137`.
+30. **Unser, M.** (1999). *Splines: A Perfect Fit for Signal and Image Processing*. IEEE Signal Processing Magazine, 16(6), 22–38.
+31. **Blu, T., Thévenaz, P., & Unser, M.** (2001). *MOMS: Maximal-Order Interpolation of Minimal Support*. IEEE TIP, 10(7), 1069–1080.
+32. **Vesma, J., Saramäki, T., & Renfors, M.** (2002). *Implementation of the Transposed Farrow Structure*. Proc. IEEE ISCAS, IV-5–IV-8.
+33. **Vesma, J., & Saramäki, T.** (2007). *Polynomial-Based Interpolation Filters — Part I: Filter Synthesis*. Circuits, Systems, and Signal Processing (CSSP), 26(2), 115–146.
+34. **Yli-Kaakinen, J., & Saramäki, T.** (2013). *A Method for the Design of Farrow-Structure Based Variable Fractional-Delay FIR Filters*. Signal Processing, 93(5), 1341–1348.
+35. **Rasmussen, C. E., & Williams, C. K. I.** (2006). *Gaussian Processes for Machine Learning*. MIT Press.
+36. **Wilson, A. G., & Adams, R. P.** (2013). *Gaussian Process Kernels for Pattern Discovery and Extrapolation* (Spectral Mixture). Proc. ICML 2013.
+37. **Barnett, A. H., Magland, J., & af Klinteberg, L.** (2019). *A Parallel Nonuniform Fast Fourier Transform Library Based on an "Exponential of Semicircle" Kernel* (FINUFFT). SIAM J. Sci. Comput., 41(5), C479–C504.
+38. **Donoho, D. L.** (2006). *Compressed Sensing*. IEEE Trans. Inf. Theory, 52(4), 1289–1306. DOI: `10.1109/TIT.2006.871582`.
+39. **Candès, E. J., Romberg, J., & Tao, T.** (2006). *Robust Uncertainty Principles: Exact Signal Reconstruction from Highly Incomplete Frequency Information*. IEEE Trans. Inf. Theory, 52(2), 489–509.
+40. **Sun, H., Chiu, W.-Y., Jiang, J., Nallanathan, A., & Poor, H. V.** (2012). *Wideband Spectrum Sensing With Sub-Nyquist Sampling in Cognitive Radios*. IEEE TSP, 60(11). DOI: `10.1109/TSP.2012.2212892`.
+41. **Hamdaoui, B., Khalfi, B., & Guizani, M.** (2018). *Compressed Wideband Spectrum Sensing: Concept, Challenges and Enablers*. IEEE Communications Magazine, 56(4). DOI: `10.1109/MCOM.2018.1700719`.
+
+### 1.4 Adaptive Filtering, Bayesian State-Space Tracking, Array & Subspace Processing
+42. **Haykin, S.** (2014). *Adaptive Filter Theory* (5th ed.). Pearson.
+43. **Sayed, A. H.** (2008). *Adaptive Filters*. Wiley-IEEE Press.
+44. **Soo, J.-S., & Pang, K. K.** (1990). *Multidelay Block Frequency Domain Adaptive Filter* (PBFDAF/MDF). IEEE TASSP, 38(2), 373–376.
+45. **Kalman, R. E.** (1960). *A New Approach to Linear Filtering and Prediction Problems*. ASME J. Basic Eng., 82(1), 35–45.
+46. **Bar-Shalom, Y., Li, X. R., & Kirubarajan, T.** (2001). *Estimation with Applications to Tracking and Navigation*. Wiley.
+47. **Wan, E. A., & van der Merwe, R.** (2001). *The Square-Root Unscented Kalman Filter for State and Parameter-Estimation*. Proc. IEEE ICASSP, 3461–3464.
+48. **Arulampalam, M. S., Maskell, S., Gordon, N., & Clapp, T.** (2002). *A Tutorial on Particle Filters for Online Nonlinear/Non-Gaussian Bayesian Tracking*. IEEE TSP, 50(2), 174–188. DOI: `10.1109/78.978374`.
+49. **Julier, S. J., & Uhlmann, J. K.** (2004). *Unscented Filtering and Nonlinear Estimation*. Proc. IEEE, 92(3), 401–422. DOI: `10.1109/JPROC.2003.823141`.
+50. **Cheng, Y., Zhang, S., Wang, X., Wang, H., & Yang, H.** (2024). *Kalman Filter with Adaptive Covariance Estimation for Carrier Tracking under Weak Signals and Dynamic Conditions*. Electronics, 13(7), 1288. DOI: `10.3390/electronics13071288`.
+51. **Van Trees, H. L.** (2002). *Optimum Array Processing: Part IV of Detection, Estimation, and Modulation Theory*. Wiley-Interscience.
+52. **Capon, J.** (1969). *High-Resolution Frequency-Wavenumber Spectrum Analysis*. Proc. IEEE, 57(8), 1408–1418. DOI: `10.1109/PROC.1969.7278`.
+53. **Frost, O. L.** (1972). *An Algorithm for Linearly Constrained Adaptive Array Processing*. Proc. IEEE, 60(8), 926–935. DOI: `10.1109/PROC.1972.8817`.
+54. **Griffiths, L. J., & Jim, C. W.** (1982). *An Alternative Approach to Linearly Constrained Adaptive Beamforming*. IEEE TAP, 30(1), 27–34. DOI: `10.1109/TAP.1982.1142739`.
+55. **Stoica, P., & Moses, R.** (2005). *Spectral Analysis of Signals*. Prentice Hall.
+56. **Wax, M., & Kailath, T.** (1985). *Detection of Signals by Information Theoretic Criteria* (MDL/AIC). IEEE TASSP, 33(2), 387–392. DOI: `10.1109/TASSP.1985.1164557`.
+57. **Schmidt, R. O.** (1986). *Multiple Emitter Location and Signal Parameter Estimation* (MUSIC). IEEE TAP, 34(3), 276–280. DOI: `10.1109/TAP.1986.1143830`.
+58. **Roy, R., & Kailath, T.** (1989). *ESPRIT — Estimation of Signal Parameters via Rotational Invariance Techniques*. IEEE TASSP, 37(7), 984–995. DOI: `10.1109/29.32276`.
+
+### 1.5 Time-Frequency Analysis, Wavelets, Denoising, RFML & Numerical Foundations
+59. **Griffin, D., & Lim, J.** (1984). *Signal estimation from modified short-time Fourier transform*. IEEE TASSP, 32(2), 236–243.
+60. **Gröchenig, K.** (2001). *Foundations of Time-Frequency Analysis*. Birkhäuser.
+61. **Holighaus, N., Dörfler, M., Velasco, G. A., & Grill, T.** (2013). *A Framework for Invertible, Real-Time Constant-Q Transforms*. IEEE TASLP, 21(4), 775–785. DOI: `10.1109/TASL.2012.2234114`.
+62. **Auger, F., & Flandrin, P.** (1995). *Improving the Readability of Time-Frequency and Time-Scale Representations by the Reassignment Method*. IEEE TSP, 43(5), 1068–1089.
+63. **Daubechies, I., Lu, J., & Wu, H.-T.** (2011). *Synchrosqueezed Wavelet Transforms: An Empirical Mode Decomposition-Like Tool*. ACHA, 30(2), 243–261. DOI: `10.1016/j.acha.2010.08.002`.
+64. **Oberlin, T., Meignen, S., & Perrier, V.** (2015). *Second-Order Synchrosqueezing Transform or Invertible Reassignment?*. IEEE SPL, 22(9), 1334–1338.
+65. **Mallat, S.** (2009). *A Wavelet Tour of Signal Processing: The Sparse Way* (3rd ed.). Academic Press.
+66. **Sweldens, W.** (1996). *The Lifting Scheme: A Custom-Design Construction of Biorthogonal Wavelets*. ACHA, 3(2), 186–200.
+67. **Selesnick, I. W., Baraniuk, R. G., & Kingsbury, N. C.** (2005). *The Dual-Tree Complex Wavelet Transform*. IEEE SPM, 22(6), 123–151.
+68. **Ephraim, Y., & Malah, D.** (1985). *Speech enhancement using a minimum mean-square error log-spectral amplitude estimator* (MMSE-LSA). IEEE TASSP, 33(2), 443–445.
+69. **Cohen, I.** (2003). *Noise spectrum estimation in adverse environments: Improved minima controlled recursive averaging* (IMCRA). IEEE TSAP, 11(5), 466–475.
+70. **Jung, K., Woo, J., & Mukhopadhyay, S.** (2023). *On-Chip Acceleration of RF Signal Modulation Classification With Short-Time Fourier Transform and Convolutional Neural Network*. IEEE Access, 11. DOI: `10.1109/ACCESS.2023.3344175`.
+71. **Oppenheim, A. V., & Schafer, R. W.** (2009). *Discrete-Time Signal Processing* (3rd ed.). Prentice Hall.
+72. **Lipshitz, S. P., Wannamaker, R. A., & Vanderkooy, J.** (1992). *Quantization and Dither: A Theoretical Survey*. JAES, 40(5), 355–375.
+73. **Frigo, M., & Johnson, S. G.** (2005). *The Design and Implementation of FFTW3*. Proc. IEEE, 93(2), 216–231. DOI: `10.1109/JPROC.2004.840301`.
+74. **Muller, J.-M., et al.** (2018). *Handbook of Floating-Point Arithmetic* (2nd ed.). Birkhäuser.
+75. **Joldes, M., Muller, J.-M., & Popescu, V.** (2017). *Tight and Rigorous Error Bounds for Basic Building Blocks of Double-Word Arithmetic*. ACM TOMS, 44(2). DOI: `10.1145/3121432`.
+
+### 1.6 FPGA CDC, Systems Architecture, Real-Time OS & Verification
+76. **Cummings, C. E.** (2002). *Simulation and Synthesis Techniques for Asynchronous FIFO Design*. SNUG, San Jose.
+77. **Cummings, C. E.** (2008). *Clock Domain Crossing (CDC) Design & Verification Techniques Using SystemVerilog*. SNUG, Boston.
+78. **Parnas, D. L.** (1972). *On the Criteria To Be Used in Decomposing Systems into Modules*. Commun. ACM, 15(12), 1053–1058. DOI: `10.1145/361598.361623`.
+79. **Ousterhout, J.** (2018). *A Philosophy of Software Design*. Yaknyam Press.
+80. **Evans, E.** (2003). *Domain-Driven Design: Tackling Complexity in the Heart of Software*. Addison-Wesley.
+81. **Cockburn, A.** (2005). *Hexagonal Architecture (Ports and Adapters)*.
+82. **King, A.** (2019). *Parse, Don't Validate*.
+83. **Wilhelm, R., et al.** (2008). *The Worst-Case Execution-Time Problem — Overview of Methods and Survey of Tools*. ACM TECS, 7(3), Art. 36. DOI: `10.1145/1347375.1347389`.
+84. **Buttazzo, G. C.** (2011). *Hard Real-Time Computing Systems* (3rd ed.). Springer.
+85. **Baker, T. P.** (1991). *Stack-Based Scheduling of Realtime Processes*. Real-Time Systems, 3(1), 67–99.
+86. **Jung, R., Dang, H.-H., Kang, J., & Dreyer, D.** (2020). *Stacked Borrows: An Aliasing Model for Rust*. POPL 2020. DOI: `10.1145/3371109`.
+87. **Serebryany, K., Bruening, D., Potapenko, A., & Vyukov, D.** (2012). *AddressSanitizer: A Fast Address Sanity Checker*. USENIX ATC '12.
 
 ---
 
 ## 2. arXiv Preprints (Explicitly Labeled `[Preprint]`)
 
-29. **Shanto, M. S. I.** (2026) `[Preprint]`. *A Passive Software-Radio Ground Station for 433 MHz UAV Telemetry by Bandpass Undersampling*. arXiv: `2611.39349v1` (`https://arxiv.org/html/2611.39349v1`).
-30. **Sherman, J. A., & Jördens, R.** (2016) `[Preprint]`. *Oscillator metrology with software defined radio*. arXiv: `1605.03505v1` (`https://arxiv.org/html/1605.03505v1`).
-31. **arXiv:2611.09461v1** (2026) `[Preprint]`. *A Hybrid Digital/Analog Polyphase Filtering Approach* (CIC / polyphase decimation context) (`https://arxiv.org/html/2611.09461v1`).
-32. **arXiv:2608.16151v1** (2026) `[Preprint]`. *Highly Efficient 3-in-1 FPGA-Based Unit Combining an ADC, DAC...* (multi-Nyquist bandpass undersampling on FPGA) (`https://arxiv.org/html/2608.16151v1`).
-33. **arXiv:2008.12404v1** (2020) `[Preprint]`. *Design and implementation in USRP of a preamble-based...* (CIC moving-average decimation in SDR) (`https://arxiv.org/html/2008.12404v1`).
-34. **Jiang, et al.** `[Preprint]`. *BMOA (`<B, M, O>`) Numerical Attribution Framework*. arXiv: `2607.27270v1`.
+88. **Shanto, M. S. I.** (2026) `[Preprint]`. *A Passive Software-Radio Ground Station for 433 MHz UAV Telemetry by Bandpass Undersampling*. arXiv: `2611.39349v1`.
+89. **Boegner, L., Vanhoy, G., Vallance, P., Gulati, M., Feitzinger, D., Comar, B., & Miller, R. D.** (2022) `[Preprint]`. *Large Scale Radio Frequency Wideband Signal Detection & Recognition* (WBSig53 / TorchSig). arXiv: `2211.10335`.
+90. **Sherman, J. A., & Jördens, R.** (2016) `[Preprint]`. *Oscillator metrology with software defined radio*. arXiv: `1605.03505v1`.
+91. **arXiv:2611.09461v1** (2026) `[Preprint]`. *A Hybrid Digital/Analog Polyphase Filtering Approach*.
+92. **arXiv:2608.16151v1** (2026) `[Preprint]`. *Highly Efficient 3-in-1 FPGA-Based Unit Combining an ADC, DAC...* (multi-Nyquist bandpass undersampling).
+93. **arXiv:2008.12404v1** (2020) `[Preprint]`. *Design and implementation in USRP of a preamble-based...* (CIC moving-average decimation).
+94. **Jiang, et al.** `[Preprint]`. *BMOA (`<B, M, O>`) Numerical Attribution Framework*. arXiv: `2607.27270v1`.
 
 ---
 
 ## 3. Brazilian National Academic Literature (CAPES / BDTD / SBrT / Institutional Repositories)
 
-35. **Franz, S. H.** (2026). *Desenvolvimento de um sistema SDR baseado em modelagem em Python e implementação em HDL para FPGA*. Trabalho de Conclusão de Curso (Engenharia de Controle e Automação), Universidade Federal de Santa Catarina (UFSC), Florianópolis, SC. Repositório Institucional UFSC: `https://repositorio.ufsc.br/handle/123456789/274519`.
-36. **Rigo, C. A.** (2019). *Projeto de Placas de Circuito Impresso com FPGA... (Rádio Definido por Software / Integridade de Sinais)*. Dissertação de Mestrado em Engenharia Elétrica, Universidade Federal de Santa Catarina (UFSC), Florianópolis, SC. Repositório Institucional UFSC: `https://repositorio.ufsc.br/handle/123456789/215498`.
-37. **Lima, A. G. M.** (2006). *Reconfigurabilidade em um Sistema de Comunicação Móvel Baseado na Arquitetura de um Rádio Definido por Software*. Dissertação / Monografia, Universidade de Brasília (UnB), Brasília, DF. Repositório Institucional UnB: `https://www.repositorio.unb.br/bitstream/10482/5747/1/2006_Andr%C3%A9GustavoMonteiro%20Lima.pdf`.
-38. **Universidade Estadual de Campinas (UNICAMP — Faculdade de Tecnologia)**. *Televisão Digital usando Rádio Definido por Software (SDR) e FPGA*. Repositório da Produção Científica e Intelectual da UNICAMP: `https://repositorio.unicamp.br/Busca/Download?codigoArquivo=546487`.
-39. **Sociedade Brasileira de Telecomunicações (SBrT)**. *Biblioteca Digital da SBrT* — Anais do Simpósio Brasileiro de Telecomunicações e Processamento de Sinais (SBrT / IEEE ITS), base nacional de referência para SDR, subamostragem e processamento de sinais em FPGA: `https://biblioteca.sbrt.org.br/`.
-40. **Portal de Periódicos da CAPES & Biblioteca Digital Brasileira de Teses e Dissertações (BDTD/IBICT)**. Bases federais recomendadas para consulta institucional (via acesso CAFe / Unifesspa) a artigos completos IEEE/ACM/Springer e teses brasileiras em filtros CIC, subamostragem passa-faixa e SDR embarcado: `https://www.periodicos.capes.gov.br/` e `https://bdtd.ibict.br/`.
+95. **Franz, S. H.** (2026). *Desenvolvimento de um sistema SDR baseado em modelagem em Python e implementação em HDL para FPGA*. TCC (Engenharia de Controle e Automação), UFSC, Florianópolis, SC. `https://repositorio.ufsc.br/handle/123456789/274519`.
+96. **Rigo, C. A.** (2019). *Projeto de Placas de Circuito Impresso com FPGA... (Rádio Definido por Software / Integridade de Sinais)*. Dissertação de Mestrado em Engenharia Elétrica, UFSC, Florianópolis, SC. `https://repositorio.ufsc.br/handle/123456789/215498`.
+97. **Lima, A. G. M.** (2006). *Reconfigurabilidade em um Sistema de Comunicação Móvel Baseado na Arquitetura de um Rádio Definido por Software*. Universidade de Brasília (UnB), Brasília, DF. `https://www.repositorio.unb.br/bitstream/10482/5747/1/2006_Andr%C3%A9GustavoMonteiro%20Lima.pdf`.
+98. **Universidade Estadual de Campinas (UNICAMP — Faculdade de Tecnologia)**. *Televisão Digital usando Rádio Definido por Software (SDR) e FPGA*. `https://repositorio.unicamp.br/Busca/Download?codigoArquivo=546487`.
+99. **Sociedade Brasileira de Telecomunicações (SBrT)**. *Biblioteca Digital da SBrT* — Anais do Simpósio Brasileiro de Telecomunicações e Processamento de Sinais (`https://biblioteca.sbrt.org.br/`).
+100. **Portal de Periódicos da CAPES & BDTD/IBICT** (`https://www.periodicos.capes.gov.br/` e `https://bdtd.ibict.br/`).
 
 ---
 
 ## 4. Normative Engineering & Metrological Standards
 
-41. **ABNT NBR 5891:2014** — *Regras de arredondamento na numeração decimal* (round-half-to-even for technical reports/tables).
-42. **JCGM 100:2008 (GUM)** — *Evaluation of measurement data — Guide to the expression of uncertainty in measurement*.
-43. **IEEE Std 754-2019** — *IEEE Standard for Floating-Point Arithmetic*.
-44. **IEEE Std 1800-2023 (and 1800-2017)** — *IEEE Standard for SystemVerilog — Unified Hardware Design, Specification, and Verification Language*.
-45. **Accellera Systems Initiative** — *SystemRDL 2.0 Register Description Language Specification* (2018).
-46. **ARM Limited** — *AMBA 4 AXI4-Stream Protocol Specification* (`ARM IHI 0051B`).
-47. **ANSI/VITA 49.2-2017** — *VITA Radio Transport (VRT) Standard* (I/Q signal data + context packets).
-48. **AES17-2020** — *AES standard method for digital audio engineering — Measurement of digital audio equipment* (`dBFS`, prime test tones, dynamic range).
-49. **ITU-R BS.1770-5** (11/2023) — *Algorithms to measure audio programme loudness and true-peak audio level* (audio output metering reference).
+101. **ABNT NBR 5891:2014** — *Regras de arredondamento na numeração decimal*.
+102. **JCGM 100:2008 (GUM)** — *Guide to the expression of uncertainty in measurement*.
+103. **IEEE Std 754-2019** — *IEEE Standard for Floating-Point Arithmetic*.
+104. **IEEE Std 1241** — *IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters* (SINAD/SFDR/ENOB).
+105. **IEEE Std 1800-2023 (and 1800-2017)** — *IEEE Standard for SystemVerilog*.
+106. **Accellera Systems Initiative** — *SystemRDL 2.0 Register Description Language Specification* (2018).
+107. **ARM Limited** — *AMBA 4 AXI4-Stream Protocol Specification* (`ARM IHI 0051B`).
+108. **ANSI/VITA 49.2-2017** — *VITA Radio Transport (VRT) Standard*.
+109. **AES17-2020** — *AES standard method for digital audio engineering — Measurement of digital audio equipment*.
+110. **ITU-R BS.1770-5** (11/2023) — *Algorithms to measure audio programme loudness and true-peak audio level*.
