@@ -1,5 +1,6 @@
 # `crates/sdr-core/` — Layer 0 & 1 Contracts, Vocabulary & Ports `[WIP]`
 
+* **License:** `Apache-2.0` (`LICENSING.md` / `REUSE.toml`).
 * **Attributes:** `#![no_std]`, `#![forbid(unsafe_code)]`.
 * **Architectural Role:** Guarantees **zero receiver lock-in** (`ADR-0006`) and **zero host/FPGA lock-in** (`ADR-0001`).
 

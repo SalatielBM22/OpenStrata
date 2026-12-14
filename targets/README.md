@@ -1,5 +1,7 @@
 # `targets/` — Layer 4 Thin Platform Adapters `[WIP]`
 
+* **License:** `MPL-2.0` (`LICENSING.md` / `REUSE.toml`).
+
 Platform adapters bind the target-agnostic core (`crates/*`) to specific silicon SDKs, operating systems, DMA engines, and network stacks. **Zero DSP algorithm or tuner-protocol duplication is allowed here.**
 
 | Target | Host Silicon / OS | Status |

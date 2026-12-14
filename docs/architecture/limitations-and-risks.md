@@ -49,9 +49,9 @@ Every credible engineering specification states clearly what the system **cannot
 
 ---
 
-## 4. Legal, Regulatory & Non-Goal Boundaries (See Also `LEGAL.md`)
+## 4. Legal, Regulatory & Non-Goal Boundaries (See Also `LEGAL.md` & `LICENSING.md`)
 
 * **Strictly Passive Receive-Only (RX-Only):** OpenStrata is exclusively a passive receiver architecture for lawful academic, scientific, and low-BOM DSP experimentation. It contains **zero** RF transmit (TX) hardware/gateware, power amplifiers, jamming, spoofing, or replay mechanisms.
 * **Unintentional Radiator (LO Shielding) Hygiene:** Superheterodyne tuners contain an internal Local Oscillator; keeping the original metal shielding can intact and bonded to ground is mandatory to avoid spurious emissions or interference to nearby equipment.
 * **Zero Decryption / Access Bypass:** OpenStrata includes zero cryptographic-breaking or restricted-communication interception features; users are solely responsible for obeying telecommunications secrecy and spectrum laws (**ANATEL** / **Lei nº 9.472/1997** in Brazil, **FCC**, **ETSI**, and **ITU** rules). Full legal terms and liability disclaimers are codified in **[LEGAL.md](../../LEGAL.md)**.
-* **No Copyleft Contamination:** Third-party GPL/AGPL SDR codebases may be consulted for mathematical algorithms only in clean-room fashion; their source code must never be copied into OpenStrata (`MIT OR Apache-2.0`).
+* **Stratified License Hygiene:** Third-party strong-copyleft (`GPL`/`AGPL`) SDR codebases may be consulted for mathematical algorithms only in clean-room fashion; their source code must never be copied into OpenStrata (`MPL-2.0` / `CERN-OHL-W-2.0` / `Apache-2.0` per **[LICENSING.md](../../LICENSING.md)**).

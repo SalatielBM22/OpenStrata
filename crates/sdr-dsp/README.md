@@ -1,5 +1,6 @@
 # `crates/sdr-dsp/` — Layer 2 Composable Real-Time DSP Kernel `[WIP]`
 
+* **License:** `MPL-2.0` (`LICENSING.md` / `REUSE.toml`).
 * **Attributes:** `#![no_std]`, `#![forbid(unsafe_code)]`, strictly `no_alloc` on all processing paths.
 * **Research Specification:** Governed by [`docs/dsp/advanced-dsp-research.md`](../../docs/dsp/advanced-dsp-research.md), [`ADR-0005`](../../docs/adr/0005-modern-dsp-architecture-and-physics-vs-inference-boundary.md), and [`ADR-0006`](../../docs/adr/0006-receiver-agnostic-frontend-abstraction-and-hybrid-tuning.md).
 
@@ -11,4 +12,4 @@
 * **Demodulation Chains (`enum DemodChain`):** `Wfm`, `Nfm`, `AmEnvelope`, `SsbWeaver`, `CostasBpsk`, `RawIqPassthrough`.
 * **Adaptive & Bayesian Tracking:** Regularized/Leaky NLMS, PBFDAF/MDF (with gradient zero-padding constraint), numerically positive-definite **QR-RLS** RFI cancellation, and **Joseph-form / SR-KF / SR-UKF** carrier/Doppler tracking (verified via NIS/NEES).
 * **Time-Frequency, Wavelets & Voice Enhancement:** Frequency-Invariant (FI) NOLA WOLA STFT (`> 120 dB` `f32` / `> 290 dB` `f64` round-trip), shift-invariant **SWT / DT-CWT** impulsive RFI blanking, and **Ephraim–Malah MMSE-LSA + IMCRA / Min-Stats** weak-signal voice denoising.
-* **Safety & Metrology:** Portable denormal guards + `NaN`/`Inf` sanitization in all feedback stages; planned clean-room reuse (`MIT OR Apache-2.0` verified) of `rtcore-dsp`, `rtwin`, `TimeLessFFT`/`rtfft-rs`, and `rtconv-simd`; verified against `>128-bit` quantized-input oracles with BMOA (`<B, M, O>`) attribution.
+* **Safety & Metrology:** Portable denormal guards + `NaN`/`Inf` sanitization in all feedback stages; planned clean-room reuse (`Apache-2.0`/`MIT`/`MPL-2.0` verified) of `rtcore-dsp`, `rtwin`, `TimeLessFFT`/`rtfft-rs`, and `rtconv-simd`; verified against `>128-bit` quantized-input oracles with BMOA (`<B, M, O>`) attribution.
