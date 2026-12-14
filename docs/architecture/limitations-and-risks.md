@@ -22,12 +22,12 @@ Every credible engineering specification states clearly what the system **cannot
 ## 2. Analog Front-End & RF Physical Limitations
 
 ### L3. Salvaged TV Can Tuner (`EPCOS M1967D` + `TDA9800T`) Constraints
-* **VSB Asymmetric Passband:** The `EPCOS M1967D` is a television Vestigial Sideband (VSB) SAW filter (NTSC/PAL-M standard, ~41.25–45.75 MHz) designed with an intentional Nyquist slope around the video carrier rather than a flat wideband SDR passband. Usable flat bandwidth is roughly **3.5–4.5 MHz**, requiring digital FIR equalization in `sdr-dsp` for a flat waterfall.
+* **VSB Asymmetric Passband:** The `EPCOS M1967D` is a television Vestigial Sideband (VSB) SAW filter (NTSC/PAL-M standard, ~41.25–45.75 MHz) designed with an intentional Nyquist slope around the video carrier rather than a flat wideband SDR passband. Usable flat bandwidth is roughly **3.5–4.5 MHz**, requiring digital FIR equalization in `sdr-dsp` (via the `fi12xx_m1967d_salvaged` profile) for a flat waterfall.
 * **High SAW Insertion Loss & Impedance Sensitivity:** SAW filters exhibit ~15–20 dB insertion loss and high/differential port impedance. Soldering a 50 Ω coaxial cable directly to the SAW output mismatches the filter, distorts passband ripple, and yields microvolt-level signals insufficient to drive an ADC. **A dedicated post-SAW buffer/LNA (~15–20 dB gain) mounted close to the tap is mandatory.**
 * **Intercarrier `AF` Output Silence on Broadcast FM:** The `TDA9800T` + `4.5E` ceramic resonator demodulates TV sound via 4.5 MHz intercarrier beat between video and audio carriers. On standard broadcast FM (88–108 MHz), no video carrier exists; therefore, `AF` will generally remain silent during Phase 1 validation. Verification must use slope detection on `CVBS` or DC AGC/CVBS voltage shift.
 * **$V_{tune}$ (33 V vs. 5 V-Only) Hardware Destruction Risk:** Some FI12xx-era tuners require an external 30–33 V tuning rail (`< 2 mA`), whereas newer variants integrate an internal DC-DC step-up converter and run strictly from +5 V. Applying 32 V to a 5 V-only tuner will permanently destroy it. Pinout and $V_{tune}$ topology MUST be confirmed on the physical donor PCI card (`SAA7130HL`) before applying power.
 * **Switching Ripple on $V_{tune}$:** If external 33 V is required, feeding a boost converter (e.g., MT3608) directly to varicaps injects switching spurs as LO phase noise. At least two series RC low-pass stages (e.g., $1\text{ k}\Omega + 10\,\mu\text{F}$ each) are mandatory.
-* **Coarse PLL Step & Phase Noise:** Classic 4-byte I2C TV PLLs step in 50 kHz or 62.5 kHz increments and have modest phase noise compared to modern fractional-N synthesizers. Fine sub-Hertz tuning MUST be performed digitally by the FPGA's 32-bit NCO inside the SAW passband window.
+* **Coarse PLL Step & Phase Noise:** Classic 4-byte I2C TV PLLs step in 50 kHz or 62.5 kHz increments and have modest phase noise compared to modern fractional-N synthesizers. Fine sub-Hertz tuning MUST be performed digitally by `HybridTuningPlanner` + the FPGA's 32-bit NCO inside the SAW passband window.
 * **Missing EEPROM on Donor PCI Card:** Visual inspection of the donor `SAA7130HL` PCI board confirms `U3` (EEPROM) is unpopulated; I2C continuity mapping must reference the `U3` pads or `SAA7130HL` pins directly, and bench I2C testing must not be performed with an unpowered `SAA7130HL` attached (its ESD protection diodes clamp `SDA`/`SCL` to ~0.6 V).
 
 ---
@@ -49,9 +49,9 @@ Every credible engineering specification states clearly what the system **cannot
 
 ---
 
-## 4. Legal, Regulatory & Non-Goal Boundaries (See Also `LEGAL.md` & `LICENSING.md`)
+## 4. Legal, Regulatory & Licensing Boundaries (See `LEGAL.md` & `LICENSING.md`)
 
 * **Strictly Passive Receive-Only (RX-Only):** OpenStrata is exclusively a passive receiver architecture for lawful academic, scientific, and low-BOM DSP experimentation. It contains **zero** RF transmit (TX) hardware/gateware, power amplifiers, jamming, spoofing, or replay mechanisms.
 * **Unintentional Radiator (LO Shielding) Hygiene:** Superheterodyne tuners contain an internal Local Oscillator; keeping the original metal shielding can intact and bonded to ground is mandatory to avoid spurious emissions or interference to nearby equipment.
 * **Zero Decryption / Access Bypass:** OpenStrata includes zero cryptographic-breaking or restricted-communication interception features; users are solely responsible for obeying telecommunications secrecy and spectrum laws (**ANATEL** / **Lei nº 9.472/1997** in Brazil, **FCC**, **ETSI**, and **ITU** rules). Full legal terms and liability disclaimers are codified in **[LEGAL.md](../../LEGAL.md)**.
-* **Stratified License Hygiene:** Third-party strong-copyleft (`GPL`/`AGPL`) SDR codebases may be consulted for mathematical algorithms only in clean-room fashion; their source code must never be copied into OpenStrata (`MPL-2.0` / `CERN-OHL-W-2.0` / `Apache-2.0` per **[LICENSING.md](../../LICENSING.md)**).
+* **Stratified License Discipline:** Core DSP/runtime code is governed by **`MPL-2.0`**, hardware schematics and FPGA RTL by **`CERN-OHL-W-2.0`**, and contracts, core traits, generic drivers, and docs by **`Apache-2.0`** (**[LICENSING.md](../../LICENSING.md)**). Strong-copyleft (`GPL`/`AGPL`) code must never be copied into OpenStrata.

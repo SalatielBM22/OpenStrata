@@ -2,7 +2,7 @@
 
 All crates under `crates/` MUST enforce `#![no_std]` and `#![forbid(unsafe_code)]`, compile and pass unit/property tests on any host machine without embedded SDKs, and carry zero dependencies on `esp-idf-*`, `embassy-*`, `stm32*`, or `libc`.
 
-| Crate | Layer | SPDX License | Responsibility |
+| Crate | Layer | License | Responsibility |
 | :--- | :---: | :---: | :--- |
 | [`sdr-core/`](sdr-core/README.md) | 0 + 1 | `Apache-2.0` | Ubiquitous vocabulary, validated physical newtypes, `#[non_exhaustive]` errors, receiver-agnostic `RfFrontend` + `FrontendCapabilities` + `HybridTuningPlanner`, `DdcEngine`, `IqStreamSource`, `SignalStage`, VITA-49.2 & Postcard contracts |
 | [`sdr-dsp/`](sdr-dsp/README.md) | 2 | `MPL-2.0` | Allocation-free `SignalStage` kernels: generic `PassbandEqualizer`, `IqImbalanceDcCorrector`, channel FIR/IIR, Farrow ASRC, WFM/NFM/AM/SSB demodulators, QR-RLS, SR-KF/SR-UKF, SWT/SST, MMSE-LSA |

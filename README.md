@@ -39,10 +39,10 @@ Its reference low-BOM bring-up pairs a salvaged superheterodyne TV can tuner (FI
 OpenStrata/
 ├── README.md                                       # Project entry point [WIP]
 ├── LEGAL.md                                        # Regulatory scope, RX-only boundary & liability notice
-├── LICENSING.md                                    # Stratified SPDX license map (MPL-2.0 / CERN-OHL-W-2.0 / Apache-2.0)
-├── REUSE.toml                                      # Machine-readable SPDX path annotations
+├── LICENSING.md                                    # Stratified licensing policy (MPL-2.0 / CERN-OHL-W-2.0 / Apache-2.0)
+├── REUSE.toml                                      # Machine-readable SPDX mapping per path
 ├── CONTRIBUTING.md                                 # Engineering gates, file budgets, contract workflow
-├── LICENSE-APACHE                                  # Apache License 2.0 text (contracts, core ports, drivers, docs)
+├── LICENSE-APACHE                                  # Apache-2.0 text for contracts, generic crates & docs
 ├── docs/
 │   ├── architecture/
 │   │   ├── overview.md                             # 5-layer architecture, DSP/RTL split, DMA/RTOS model
@@ -65,10 +65,10 @@ OpenStrata/
 │       ├── bibliography.md                         # Complete verified national & international bibliography
 │       ├── boards-and-hardware-docs.md             # iCESugar-Pro v1.3, Colorlight i9+ XC7A50T, ESP32-P4 v1.3, SBCs, RF AFE
 │       └── languages-and-toolchains.md             # Rust, SystemVerilog, SystemRDL, FuseSoC, openXC7, verification
-├── spec/                                           # [Apache-2.0] Single source of truth contracts
-├── hardware/                                       # [CERN-OHL-W-2.0] Schematics, BOM, RF bench logs
-├── rtl/                                            # [CERN-OHL-W-2.0] Vendor-neutral SystemVerilog + board targets
-│   ├── core/                                       # Vendor-neutral SystemVerilog + AXI4-Stream DDC core
+├── spec/                                           # [Apache-2.0] Single source of truth contracts (SystemRDL, profiles, wire)
+├── hardware/                                       # [CERN-OHL-W-2.0] Schematics, BOM, bench RF characterization logs
+├── rtl/                                            # [CERN-OHL-W-2.0] Multi-vendor SystemVerilog gateware
+│   ├── core/                                       # Vendor-neutral AXI4-Stream DDC core (Real IF & Zero-IF I/Q)
 │   ├── bridges/                                    # SPI-to-CSR and AXI4-Lite-to-CSR adapters
 │   └── targets/
 │       ├── lattice_icesugar_pro_v1_3_dock/         # Primary target: iCESugar-Pro v1.3 + Dock (LFE5U-25F)
@@ -76,21 +76,24 @@ OpenStrata/
 │       ├── gowin_tang_primer_25k/                  # Template: Sipeed Tang Primer 25K (GW5A-25)
 │       ├── xilinx_7series/                         # Generic template: AMD/Xilinx Artix-7 / Zynq-7000
 │       └── altera_cyclone/                         # Template: Intel/Altera Cyclone V / 10
-├── sim/                                            # [MPL-2.0] Cocotb, SymbiYosys formal, >128-bit oracles
-├── crates/
-│   ├── sdr-core/                                   # [Apache-2.0] Layer 0+1: types, errors, RfFrontend, VITA-49/Postcard
+├── sim/                                            # Verification & golden models
+│   ├── cocotb/                                     # [MPL-2.0] Co-simulation scoreboards (Verilator + Cocotb)
+│   ├── formal/                                     # [CERN-OHL-W-2.0] SVA & SymbiYosys (.sby) formal proofs
+│   └── oracles/                                    # [MPL-2.0] >128-bit golden models (mpmath / Julia BigFloat)
+├── crates/                                         # Portable no_std Rust workspace
+│   ├── sdr-core/                                   # [Apache-2.0] Layer 0+1: types, errors, RfFrontend, HybridTuningPlanner
 │   ├── sdr-dsp/                                    # [MPL-2.0] Layer 2: SignalStage pipeline, PassbandEqualizer, modern DSP
-│   ├── driver-tuner-fi12xx/                        # [Apache-2.0] Layer 3 (Profile #1): Salvaged FI12xx I2C PLL + AGC driver
+│   ├── driver-tuner-fi12xx/                        # [Apache-2.0] Layer 3 (Profile #1): Low-BOM FI12xx I2C PLL + AGC driver
 │   ├── frontend-direct-hf/                         # [Apache-2.0] Layer 3 (Profile #2): Direct HF Sampling (0–30 MHz)
 │   ├── frontend-r820t/                             # [Apache-2.0] Layer 3 (Profile #3): Low-IF R820T2/R860 RFIC template
-│   ├── frontend-zero-if-iq/                        # [Apache-2.0] Layer 3 (Profile #4): Zero-IF quadrature adapter
-│   └── driver-fpga-ddc/                            # [Apache-2.0] Layer 3: SystemRDL-derived CSR driver
-├── targets/                                        # [MPL-2.0] Layer 4 platform adapters
+│   ├── frontend-zero-if-iq/                        # [Apache-2.0] Layer 3 (Profile #4): Direct-conversion Zero-IF quadrature
+│   └── driver-fpga-ddc/                            # [Apache-2.0] Layer 3: SystemRDL-derived CSR driver (embedded-hal 1.0)
+├── targets/                                        # [MPL-2.0] Layer 4 thin platform adapters
 │   ├── esp32p4-idf/                                # Primary MCU adapter (ESP-IDF, Rev 1.3 support)
 │   ├── linux-sbc/                                  # Orange Pi RV2 / 6 Plus CIX / RK3588 adapter
 │   ├── stm32-embassy/                              # Bare-metal STM32H7/G4/U5 template
 │   └── host-sim/                                   # Host bench/CI runner (mock HAL + Verilator pipe)
-└── .github/                                        # Planned CI verification gates
+└── .github/                                        # Planned CI verification gates (including SPDX/REUSE check)
 ```
 
 ---
@@ -100,7 +103,7 @@ OpenStrata/
 | Document | Purpose |
 | :--- | :--- |
 | [Legal & Regulatory Notice](LEGAL.md) | Lawful low-BOM academic scope, RX-only boundary, ANATEL/ITU context & liability disclaimer |
-| [Stratified Licensing Policy](LICENSING.md) | Exact SPDX license mapping (`MPL-2.0`, `CERN-OHL-W-2.0`, `Apache-2.0`) per directory |
+| [Stratified Licensing Policy](LICENSING.md) | Exact `MPL-2.0`, `CERN-OHL-W-2.0`, and `Apache-2.0` boundary rules & SPDX conventions |
 | [Architecture Overview](docs/architecture/overview.md) | 5-layer topology, RF/FPGA/MCU partitioning, DMA coherency, algorithm swapping |
 | [Variants & Invariants](docs/architecture/variants-and-invariants.md) | Hard non-negotiable invariants vs. explicit variation axes |
 | [Limitations & Risks](docs/architecture/limitations-and-risks.md) | Silicon, analog front-end, timing, jitter, legal, and ecosystem constraints |
@@ -114,10 +117,18 @@ OpenStrata/
 
 ---
 
-## Legal & Licensing Summary
+## Legal & Liability Summary
 
-* **Lawful Scope:** OpenStrata is provided strictly **"AS IS"** for lawful educational, scientific, and experimental low-BOM DSP study. It is a **passive receive-only (RX-only)** architecture with zero RF transmission, jamming, spoofing, or decryption functionality. See **[LEGAL.md](LEGAL.md)**.
-* **Stratified Open-Source Licensing ([LICENSING.md](LICENSING.md) / [REUSE.toml](REUSE.toml)):**
-  * **Core DSP Engine, Platform Targets & Simulation (`crates/sdr-dsp/`, `targets/`, `sim/`):** **Mozilla Public License 2.0 (`MPL-2.0`)**.
-  * **FPGA Gateware & Hardware Designs (`rtl/`, `hardware/`):** **CERN Open Hardware Licence Version 2 — Weakly Reciprocal (`CERN-OHL-W-2.0`)**.
-  * **Boundary Contracts, Core Vocabulary/Ports, Generic Drivers & Documentation (`spec/`, `crates/sdr-core/`, `crates/driver-*`, `crates/frontend-*`, `docs/`):** **Apache License, Version 2.0 (`Apache-2.0`)**.
+OpenStrata is provided strictly **"AS IS"** for lawful educational, scientific, and experimental low-BOM DSP study. It is a **passive receive-only (RX-only)** architecture with zero RF transmission, jamming, spoofing, or decryption functionality. Users are solely responsible for complying with local telecommunications and privacy regulations (including **ANATEL** and **Lei nº 9.472/1997** in Brazil, **FCC**, and **ETSI** rules). The author and maintainers assume zero liability for third-party hardware builds, modifications, or unlawful misuse. Full details in **[LEGAL.md](LEGAL.md)**.
+
+---
+
+## Stratified Licensing
+
+OpenStrata uses a stratified licensing model governed by **[LICENSING.md](LICENSING.md)** and **[REUSE.toml](REUSE.toml)**:
+
+* **`MPL-2.0`** (*Mozilla Public License 2.0*): Core real-time DSP engine (`crates/sdr-dsp/`), platform runtime adapters (`targets/*`), and verification testbenches/oracles (`sim/cocotb/`, `sim/oracles/`).
+* **`CERN-OHL-W-2.0`** (*CERN Open Hardware Licence v2 — Weakly Reciprocal*): Multi-vendor FPGA gateware (`rtl/`), hardware schematics/PCB/BOM (`hardware/`), and formal hardware proofs (`sim/formal/`).
+* **`Apache-2.0`** (*Apache License 2.0*, [LICENSE-APACHE](LICENSE-APACHE)): Authoritative contracts and wire/CSR schemas (`spec/`), core vocabulary and traits (`crates/sdr-core/`), portable generic hardware drivers (`crates/driver-*`, `crates/frontend-*`), and documentation (`docs/`).
+
+Unless explicitly stated otherwise in a file's SPDX header, any contribution submitted to OpenStrata is licensed under the applicable license for its target directory in `REUSE.toml`.
