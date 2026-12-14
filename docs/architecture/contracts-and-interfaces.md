@@ -12,12 +12,13 @@ Every boundary has **exactly one** machine-checkable source of truth. Duplicate 
 
 | Boundary | Provider | Consumer(s) | Authoritative Artifact | Generation / Verification Mechanism |
 | :--- | :--- | :--- | :--- | :--- |
-| **B1 — FPGA Control & Status Registers (CSR)** | FPGA Gateware (`rtl/core/`, `rtl/bridges/`) | `crates/driver-fpga-ddc` (Rust `no_std`) | `spec/ddc_csr.rdl` (Accellera **SystemRDL 2.0**) | `PeakRDL-regblock` $\to$ SystemVerilog CSR block; PeakRDL exporter $\to$ Rust register definitions + Cocotb register test |
+| **B1 — FPGA Control & Status Registers (CSR)** | FPGA Gateware (`rtl/core/`, `rtl/bridges/`) | `crates/driver-fpga-ddc` (Rust `no_std`) | `spec/ddc_csr.rdl` (Accellera **SystemRDL 2.0**) | `PeakRDL-regblock` $\to$ SystemVerilog CSR block (`hwif_in`/`hwif_out`); PeakRDL exporter $\to$ Rust register definitions + Cocotb register test |
 | **B2 — Intra-FPGA DSP Datapath** | Each `rtl/core/*.sv` DSP stage | Downstream `rtl/core/*.sv` stage | **ARM AMBA AXI4-Stream** (`IHI 0051B`) profile in `spec/axi4s-profile.md` | Verilator `--lint-only -Wall` + SVA handshake assertions (`tvalid` stability until `tready`) |
-| **B3 — Physical Bus Abstraction** | Platform HALs (`esp-idf-hal`, `embassy-stm32`, `linux-embedded-hal`, `embedded-hal-mock`) | `driver-tuner-fi12xx`, `driver-fpga-ddc` | **`embedded-hal` 1.0** (`I2c`, `SpiDevice`, `Pwm`) | Rust type-checker + `embedded-hal-mock` contract test suite on host |
+| **B3 — Physical Bus Abstraction** | Platform HALs (`esp-idf-hal`, `embassy-stm32`, `linux-embedded-hal`, `embedded-hal-mock`) | Layer 3 front-end & DDC drivers (`crates/driver-*`, `crates/frontend-*`) | **`embedded-hal` 1.0** (`I2c`, `SpiDevice`, `Pwm`) | Rust type-checker + `embedded-hal-mock` contract test suite on host |
 | **B4 — Host DSP Stage Interface** | DSP algorithms (`crates/sdr-dsp`) | `targets/*` (`esp32p4-idf`, `linux-sbc`, `host-sim`) | `crates/sdr-core` port traits (`SignalStage`, `RfFrontend`, `DdcEngine`, `IqStreamSource`) | Host unit tests + `>128-bit` oracle tests + SemVer checks |
 | **B5 — I/Q Network Stream** | Host network plane (`targets/*`) | Desktop/WebSDR/CLI clients | **ANSI/VITA 49.2-2017** profile (`spec/vita49-profile.md`, crate `vita49`) | Wire round-trip & malformed-packet boundary tests |
 | **B6 — Control & Telemetry RPC** | Host control plane | Web UI / CLI / Automation | `spec/control-schema.md` (**Postcard** versioned schema) | Deterministic serialization vectors + backward-compatibility tests |
+| **B7 — RF Front-End Profile & Calibration** | Front-end driver / profile (`spec/profiles/`) | `HybridTuningPlanner` (`sdr-core`) & `PassbandEqualizer` (`sdr-dsp`) | `spec/frontend-profile-schema.md` (`FrontendCapabilities` + `PassbandCalibration`) | Boundary validation + multi-receiver `HybridTuningPlanner` property tests (`ADR-0006`) |
 
 ---
 
@@ -60,8 +61,8 @@ Every boundary has **exactly one** machine-checkable source of truth. Duplicate 
 | :--- | :---: | :---: | :--- |
 | `MAGIC_ID` | RO | 32-bit | Constant ASCII `0x4F53_5452` (`"OSTR"`) for hardware discovery |
 | `CONTRACT_VER` | RO | 32-bit | `[31:16]` Major, `[15:8]` Minor, `[7:0]` Patch — checked at driver probe |
-| `CAPABILITIES` | RO | 32-bit | Bitmask: CORDIC width, max CIC stages/ratio, FIR comp present, IQ bus mode |
-| `CTRL` | RW | 32-bit | Soft reset, DDC enable, spectral inversion flag, test-pattern (PRBS/ramp) enable |
+| `CAPABILITIES` | RO | 32-bit | Bitmask: CORDIC width, max CIC stages/ratio, FIR comp present, dual-ADC I/Q support |
+| `CTRL` | RW | 32-bit | Soft reset, DDC enable, ingress mode (`0` = Real IF/RF, `1` = Complex Zero-IF I/Q), spectral inversion flag, test-pattern enable |
 | `STATUS` | RO / W1C | 32-bit | ADC clip sticky flag (W1C), Gray FIFO overflow/underflow sticky flags (W1C), PLL/clock lock |
 | `NCO_FTW` | RW | 32-bit | 32-bit Frequency Tuning Word: $\text{FTW} = \text{round}(2^{32} \cdot f_{\text{nco}} / f_s)$ |
 | `CIC_DECIM` | RW | 32-bit | Runtime decimation ratio $R \in [R_{\min}, R_{\max}]$ + output shift compensation |
