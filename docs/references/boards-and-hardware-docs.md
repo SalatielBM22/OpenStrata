@@ -47,53 +47,44 @@ Verified directly against physical hardware photographs (`iCESugar-Pro v1.3` SOD
 
 ---
 
-## 2. High-Capacity Portable FPGA Target — AMD/Xilinx Artix-7 `XC7A50T` (Muse Lab Colorlight i9+ v6.1 + Ext-Board)
+## 2. High-Headroom FPGA Target — Muse Lab Colorlight i9+ v6.1 + Ext-Board (`AMD/Xilinx Artix-7 XC7A50T`)
 
-Cross-referenced against Muse Lab's official Colorlight repository (`https://github.com/wuxx/Colorlight-FPGA-Projects`), `litex-hub/litex-boards` (`colorlight_i9plus.py`), and open-source `openXC7` platform definitions.
+Verified against `wuxx/Colorlight-FPGA-Projects` (`https://github.com/wuxx/Colorlight-FPGA-Projects`) and `litex-hub/litex-boards` (`litex_boards/platforms/colorlight_i9plus.py`).
 
-### 2.1 Module Specifications (`Colorlight i9+ v6.1` + Muse Lab Ext-Board)
+### 2.1 Module & Carrier Specifications (`Colorlight i9+ v6.1` + `i9plus-extboard`)
 * **FPGA Silicon:** **AMD/Xilinx Artix-7 `XC7A50T-1FGG484`** (28 nm CMOS, FGG484 package, speed grade `-1`).
-  * Logic: **52,160 Logic Cells** (~32,600 LUT6)
-  * Embedded Memory: **2,700 Kbit** Block RAM (`75 × RAMB36E1`)
-  * DSP Resources: **120 `DSP48E1` slices** (25×18 signed multiplier + 25-bit pre-adder + 48-bit accumulator with dedicated `PCOUT`/`PCIN` cascade)
-  * Clocking: **5 × `MMCME2_ADV`** + **5 × `PLLE2_ADV`** + dedicated `MRCC`/`SRCC` clock-capable I/O pins
-* **On-Module SDRAM:** **8 MB SDR SDRAM** (`EM638325BK`, 32-bit data bus). *Hardware wiring caveat verified from `wuxx/Colorlight-FPGA-Projects`:* `CKE` tied to `VCC`, `CS` and all four `DQM` pins tied to `GND` (supports full 32-bit word writes only; no byte-mask writes).
-* **On-Module SPI Flash:** **16 MB Quad-SPI NOR Flash**.
-* **On-Module Network PHYs:** **2× Broadcom `B50612D` Gigabit RGMII Ethernet PHYs** (`eth0` / `eth1`) — enables direct FPGA-to-LAN **VITA-49.2 UDP** wideband streaming without passing high-rate I/Q through a microcontroller SPI port.
-* **Ext-Board (Muse Lab `i9+ Ext-Board`):** 200-pin DDR2-style SODIMM slot, onboard **CH347** USB-C JTAG/UART debugger (`openFPGALoader`), PMOD and expansion headers.
+  * Logic: **52,160 Logic Cells** (~32,600 LUT6 / 65,200 Flip-Flops)
+  * Embedded Memory: **2,700 Kbit BRAM** (75× `RAMB36E1` / 150× `RAMB18E1`)
+  * DSP Resources: **120× `DSP48E1`** slices (25×18 signed multiplier + **25-bit pre-adder** + 48-bit accumulator) — ideal for symmetry-folded sharp FIRs, multi-channel DDCs, Farrow ASRC, or hardware QR-RLS/FFT acceleration
+  * Clocking: **5× `MMCME2_ADV`** + **5× `PLLE2_ADV`** + `BUFG`/`BUFIO`/`BUFR`
+* **On-Module Dual Gigabit Ethernet:** **2× Broadcom `B50612D`** RGMII PHYs — enables direct FPGA-to-Ethernet **VITA-49.2** wideband I/Q streaming at tens of MSPS without MCU bus bottlenecks.
+* **On-Module SDRAM:** **8 MB 32-bit SDR SDRAM** (`EM638325BK6H` class; note `CKE=VCC`, `CS=GND`, `DQM[3:0]=GND` — whole 32-bit word writes only, no byte masking).
+* **On-Module SPI Flash:** 16 MB SPI NOR Flash (`BITSTREAM.CONFIG.SPI_BUSWIDTH 1` default in LiteX).
+* **Carrier & Debugger (`i9plus-extboard`):** 200-pin DDR2 SODIMM carrier board featuring onboard **CH347 USB-C JTAG + UART** programmer, PMODs, and expansion headers.
+* **Toolchain Coverage:** Dual support — **100% open-source `openXC7`** (`Yosys` + `nextpnr-xilinx` + `fasm2frames`/`fpga-as` + `openFPGALoader`) AND **AMD Vivado** batch mode via FuseSoC/Edalize.
+* **Pinout Verification Rule:** Community projects built on `wuxx/Colorlight-FPGA-Projects` report 25 MHz clock on `K4` and user LED `D2` on `A18`; however, **every pin in `colorlight_i9plus_xc7a50t.xdc` (including external `adc_clk_i` on an MRCC/SRCC clock-capable ball and all Ext-Board PMODs) MUST be cross-checked directly against `colorlight_i9plus_v6.1.md`, `doc/i9plus-v6.1-pinout.png`, `doc/i9plus-v6.1-extboard-pinout.png`, and `schematic/i9plus-extboard.pdf` before flashing.**
 
-### 2.2 Reference Signals (Verify Against `colorlight_i9plus_v6.1.md` Before `.xdc` Freeze)
-
-| Signal | Site (FGG484) | I/O Standard | Cross-Reference Status | Notes |
-| :--- | :---: | :---: | :--- | :--- |
-| `clk25_i` (25 MHz XTAL) | **`K4`** *(to verify)* | `LVCMOS33` | Reported in `litex-boards` / `jop-spinalhdl` vs. `colorlight_i9plus_v6.1.md` | System/control clock only; do **not** clock the 45 MHz undersampling ADC from `MMCME2_ADV`. |
-| `led_d2_o` | **`A18`** *(to verify)* | `LVCMOS33` | Reported in community `colorlight_i9plus` boards | On-module status LED `D2`. |
-| **External `adc_clk_i` & Ext-Board Headers** | *Pending Physical Ext-Board Verification* | `LVCMOS33` | `schematic/i9plus-extboard.pdf` + `doc/i9plus-v6.1-extboard-pinout.png` | **DO NOT GUESS.** Assign `adc_clk_i` strictly to an `MRCC`/`SRCC` pin in the ADC data bank. Set `CFGBVS VCCO` and `CONFIG_VOLTAGE 3.3`. |
-
-### 2.3 Official Documentation Links (Muse Lab Colorlight i9+ & AMD 7-Series)
+### 2.2 Official Documentation Links (AMD/Xilinx Artix-7 & Muse Lab)
 * **Muse Lab Official Repo & Schematics:** `https://github.com/wuxx/Colorlight-FPGA-Projects`
-  * `colorlight_i9plus_v6.1.md` (Full reversed SODIMM-200P pinout)
-  * `schematic/i9plus-extboard.pdf` (Muse Lab i9+ Ext-Board schematic)
-  * `doc/i9plus-v6.1-pinout.png` & `doc/i9plus-v6.1-extboard-pinout.png`
-  * `doc/B50612D-datasheet.pdf` (Broadcom Gigabit RGMII PHY) & `doc/E_ETRON_EM_EM638325BK.PDF` (SDRAM)
-  * `demo/i9plus/` (`bscan_spi_xc7a50t.bit`, `xc7a50t-pin-scan.bit`)
+  * `colorlight_i9plus_v6.1.md` (Full reverse-engineered SODIMM & ballout documentation)
+  * `schematic/i9plus-extboard.pdf` (Muse Lab i9 Plus Ext-Board schematic)
+  * `doc/i9plus-v6.1-pinout.png`, `doc/i9plus-v6.1-extboard-pinout.png`
+  * `doc/B50612D-datasheet.pdf` (Gigabit Ethernet PHY), `doc/E_ETRON_EM_EM638325BK.PDF` (SDRAM)
 * **AMD/Xilinx 7-Series Official Manuals:**
-  * `DS180` / `DS181`: *7 Series FPGAs Overview* & *Artix-7 FPGAs Data Sheet (DC and AC Switching Characteristics)*
-  * `UG479`: *7 Series DSP48E1 Slice User Guide*
-  * `UG472`: *7 Series FPGAs Clocking Resources User Guide*
-  * `UG473`: *7 Series FPGAs Memory Resources User Guide*
-  * `UG471`: *7 Series FPGAs SelectIO Resources User Guide*
-  * `UG903`: *Vivado Design Suite User Guide: Using Constraints*
-* **Open-Source Artix-7 Ecosystem:** `openXC7` (`Yosys` + `nextpnr-xilinx` + `prjxray`), `meriac/OpenXC7-LiteX` (`examples/colorlight_i9plus/`), `litex-hub/litex-boards` (`litex_boards/platforms/colorlight_i9plus.py`).
+  * `DS180` (*7 Series FPGAs Data Sheet: Overview*) & `DS181` (*Artix-7 FPGAs Data Sheet: DC and AC Switching Characteristics*)
+  * `UG479` (*7 Series DSP48E1 Slice User Guide*)
+  * `UG472` (*7 Series FPGAs Clocking Resources User Guide* — MRCC/SRCC, `MMCME2_ADV`, `BUFG`)
+  * `UG473` (*7 Series FPGAs Memory Resources User Guide* — `RAMB36E1`/`RAMB18E1`)
+  * `UG471` (*7 Series FPGAs SelectIO Resources User Guide*) & `UG903` (*Vivado Using Constraints*)
 
 ---
 
-## 3. Additional Portable FPGA Target Templates
+## 3. Secondary & Portable FPGA Target Templates
 
 | Target Family / Board | Silicon | Key Resources | Constraint Files | Official Documentation |
 | :--- | :--- | :--- | :--- | :--- |
 | **Sipeed Tang Primer 25K (Dock)** | Gowin `GW5A-LV25MG121` (22 nm) | 23,040 LUT4, 56 B-SRAM (1,008 Kbit), 3× PMOD + 40-pin header, onboard USB-JTAG | `.cst` + `.sdc` | Gowin `DS1103` (GW5A-25 Data Sheet), `UG287` (DSP), `UG289` (IO), Sipeed Tang Primer 25K Wiki |
-| **Generic AMD/Xilinx 7-Series / Zynq** | Artix-7 (`XC7A35T`/`100T`) or Zynq-7000 | LUT6, `DSP48E1`, `RAMB36E1`, AXI4-Lite/AXI-DMA | `.xdc` | AMD `UG479`, `UG472`, `UG473`, `UG903` |
+| **Generic AMD/Xilinx 7-Series / Zynq** | Artix-7 (`XC7A35T`/`100T`) or Zynq-7000 | LUT6, `DSP48E1` (25×18 + pre-adder + 48-bit acc), `RAMB36E1`, AXI4-Lite/AXI-DMA | `.xdc` | AMD `UG479`, `UG472`, `UG473`, `UG903` |
 | **Intel/Altera Cyclone V / 10** | Cyclone V (`5CEBA4`/`5CSEMA5`) / Cyclone 10 LP | ALMs / LEs, variable-precision DSP blocks, M10K/M9K RAM | `.qsf` + `.sdc` | Intel Cyclone V / 10 Device Handbook & Timing Analyzer User Guide |
 
 ---
@@ -145,4 +136,4 @@ Cross-referenced against Muse Lab's official Colorlight repository (`https://git
 ### 6.2 Reference External Digitizer & Clock
 * **ADC:** **Analog Devices `AD9226`** (12-bit, up to 65 MSPS, >200 MHz full-power analog input bandwidth, 3.3 V/5 V CMOS breakout with SMA input — verify I/O bank voltage `DRVDD = 3.3 V` before connecting to ECP5 or Artix-7 `LVCMOS33` pins!).
   * Official Datasheet: Analog Devices *AD9226 12-Bit, 65 MSPS A/D Converter Data Sheet*.
-* **Dedicated Sample Clock:** Low-jitter **36.000 MHz** (or **40.000 MHz**) 3.3 V CMOS crystal oscillator ($\sigma_t < 2\text{ ps}$ RMS) distributed with matched short series-terminated traces to both `AD9226 CLK` and the target FPGA dedicated clock input (`PCLK` on ECP5, `MRCC`/`SRCC` on Artix-7 `XC7A50T`).
+* **Dedicated Sample Clock:** Low-jitter **36.000 MHz** (or **40.000 MHz**) 3.3 V CMOS crystal oscillator ($\sigma_t < 2\text{ ps}$ RMS) distributed with matched short series-terminated traces to both `AD9226 CLK` and an FPGA dedicated clock input (`PCLK` on ECP5 / `MRCC` or `SRCC` on Artix-7).
