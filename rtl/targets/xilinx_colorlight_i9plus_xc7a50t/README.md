@@ -1,45 +1,31 @@
-# FPGA Target — Muse Lab Colorlight i9+ v6.1 (`AMD/Xilinx Artix-7 XC7A50T-FGG484`) + Ext-Board `[WIP]`
+# FPGA Target — AMD/Xilinx Artix-7 `XC7A50T` (Muse Lab Colorlight i9+ v6.1 + Ext-Board) `[WIP]`
 
-* **Status:** High-DSP / Direct-1GbE Co-Primary FPGA Target (zero-code hardware skeleton & verification dossier).
-* **Silicon:** **AMD/Xilinx Artix-7 `XC7A50T-FGG484`** (28 nm CMOS, 1.0 V `VCCINT`, High-Range `HR` I/O banks up to 3.3 V):
-  * **Logic:** **52,160 Logic Cells** (~32,600 LUT6)
-  * **DSP Resources:** **120 `DSP48E1` slices** (25×18 signed multiplier + pre-adder + 48-bit accumulator) — **>4×** the DSP capacity of `LFE5U-25F` (28 slices)
-  * **Embedded Memory:** **75 `RAMB36E1` blocks** (**2,700 Kbit** Block RAM)
-  * **Clocking:** **5 Clock Management Tiles (CMTs)** (`MMCME2_ADV` + `PLLE2_ADV`)
-* **On-Module Peripherals (Verified against `wuxx/Colorlight-FPGA-Projects`, `colorlight_i9plus_v6.1.md`):**
-  * **SDRAM (`U6`):** `M12L64322A` 8 MB SDRAM (`512K × 32-bit × 4 banks`)
-  * **SPI Flash (`U12`):** `MX25L128` 16 MB SPI NOR Flash
-  * **Dual Gigabit Ethernet PHYs (`U5`, `U9`):** 2× Broadcom **`B50612D`** (1 GbE)
-  * **Carrier:** 200-pin DDR2-SODIMM edge connector mated into the **Muse Lab `i9plus-extboard`** (`schematic/i9plus-extboard.pdf`)
+* **Status:** Concrete High-Capacity Portable FPGA Target (configuration skeleton — no RTL code committed yet).
+* **Module:** **Colorlight i9+ v6.1** (200-pin DDR2-style SODIMM carrier) paired with **Muse Lab i9+ Ext-Board** (onboard **CH347** USB-C JTAG + UART bridge and PMOD/GPIO expansion headers).
+* **Silicon:** **AMD/Xilinx Artix-7 `XC7A50T-1FGG484`** (28 nm CMOS, FGG484 package):
+  * **Logic:** 52,160 Logic Cells (~32,600 LUT6)
+  * **DSP Resources:** **120 `DSP48E1` slices** (25×18 signed multiplier + 25-bit pre-adder + 48-bit accumulator with dedicated cascade paths)
+  * **Embedded Memory:** **2,700 Kbit** Block RAM (`75 × RAMB36E1`)
+  * **Clocking:** `5 × MMCME2_ADV` + `5 × PLLE2_ADV` + dedicated global/regional clock buffers (`BUFG`/`BUFR`/`MRCC`/`SRCC`)
+* **On-Module Peripherals (Cross-Referenced via `wuxx/Colorlight-FPGA-Projects` & `litex-boards`):**
+  * **25 MHz Crystal Oscillator** (system/control clock; community pinouts map to ball `K4` — MUST be re-verified against `wuxx/Colorlight-FPGA-Projects/colorlight_i9plus_v6.1.md` before final `.xdc` commit; never clock the 45 MHz undersampling ADC from `MMCME2_ADV` per ADR-0004).
+  * **8 MB SDR SDRAM** (`EM638325BK`, 32-bit bus; note hardware strap: `CKE=VCC`, `CS=GND`, `DQM=GND` — full 32-bit word writes only, no byte masking).
+  * **16 MB Quad-SPI NOR Flash**.
+  * **2× Broadcom `B50612D` Gigabit RGMII Ethernet PHYs** (`eth0` / `eth1`) — enables **direct FPGA-to-LAN VITA-49.2 UDP wideband I/Q streaming** (up to multi-MSPS raw baseband) bypassing microcontroller SPI bottlenecks.
+  * **User LED `D2`** (community pinouts map to `A18` — verify on physical module).
 
----
+## Dual Toolchain Support (FuseSoC / Edalize)
+1. **100% Open-Source (`openXC7`):** `Yosys` + `nextpnr-xilinx` + `prjxray` (`fasm2frames` + `xc7frames2bit`) + `openFPGALoader` (CH347 JTAG).
+2. **Official Vendor Flow:** **AMD Vivado** (full native STA closure for setup/hold/recovery/removal and high-speed RGMII / `DSP48E1` timing).
 
-## Architectural Capabilities Unlocked on `XC7A50T`
+## Why `XC7A50T` Unlocks Advanced OpenStrata DSP Modes
+Compared to the 28-DSP `LFE5U-25F` primary target (`iCESugar-Pro v1.3`), the `XC7A50T`'s **120 `DSP48E1` slices**, **75 `RAMB36E1` blocks**, and **dual Gigabit RGMII PHYs** support optional advanced RTL blocks without modifying `rtl/core/` contracts:
+* Multi-stage **Half-Band / IFIR / FRM** channelizers and **Iterated FFA** parallel FIR accelerators.
+* Hardware **Modified / Transposed Farrow ASRC** subfilters for arbitrary decimation and timing recovery.
+* On-FPGA **QR-RLS** / narrowband RFI notch engines and **dual-channel coherent DDC** (for switched-UCA / 2-antenna DOA experiments).
+* Direct **Gigabit Ethernet VITA-49.2 UDP** streaming to Linux SBCs (`Orange Pi RV2`, `Orange Pi 6 Plus`, `Rockchip RK3588`) or desktop `FutureSDR` hosts.
 
-Because the `XC7A50T` provides **120 `DSP48E1` slices** and **dual 1 GbE PHYs**, it acts as OpenStrata's high-capacity FPGA tier without modifying a single line of `rtl/core/`:
-
-1. **Direct FPGA-to-Ethernet VITA-49.2 Streaming:** Can stream wide baseband I/Q frames (several MSPS) directly over Gigabit Ethernet (`B50612D` + LiteEth/UDP VRT) to Linux SBCs (`Orange Pi RV2`, `Orange Pi 6 Plus`, `RK3588`) or desktop workstations, bypassing MCU SPI/PARLIO bandwidth ceilings.
-2. **Advanced On-Chip Multirate & Filtering:** Accommodates multi-stage **Half-Band** + **Modified/Transposed Farrow ASRC**, **FRM/IFIR** sharp channel filters, or multi-channel polyphase channelizers directly in silicon.
-3. **Hardware-Accelerated Adaptive & Time-Frequency Co-Processing:** Sufficient DSP/BRAM budget for fixed-point **QR-RLS** (Givens rotation) adaptive RFI cancellation or pipelined on-chip STFT spectrogram pre-processing.
-
----
-
-## Dual Toolchain Strategy (`openXC7` + AMD Vivado)
-
-| Toolchain | Flow | Status & Known Caveats |
-| :--- | :--- | :--- |
-| **Open-Source (`openXC7`)** | `Yosys` $\to$ `openXC7/nextpnr` (`nextpnr-xilinx`) $\to$ `prjxray` / `prjxray-db` $\to$ `fasm2frames` / `xc7frames2bit` $\to$ `OpenOCD` / `openFPGALoader` | Ideal for Linux/WSL2 CI and reproducible open builds. **Known caveats to respect:** (1) `PLLE2_ADV` requires `COMPENSATION="INTERNAL"` with direct `CLKFBOUT` $\to$ `CLKFBIN` wiring (no intermediate `BUFG` on feedback) to avoid DRC/non-functional bitstreams; (2) `ICAPE2` and full timing-driven STA lag Vivado. |
-| **Vendor Sign-Off (`AMD Vivado`)** | Native synthesis, P&R, and full worst-case corner Static Timing Analysis (`.xdc`) | Mandatory for final STA sign-off (setup, hold, recovery, removal, CDC `set_max_delay -datapath_only`) and RGMII 1 GbE timing closure. |
-
----
-
-## Mandatory Pinout & Electrical Verification Checklist (Zero Guessed Pins)
-
-Before creating `colorlight_i9plus_v6_1.xdc` and `top_colorlight_i9plus_xc7a50t.sv`:
-
-1. **Authoritative Pin Sources Only:** Extract every board pin strictly from `wuxx/Colorlight-FPGA-Projects`:
-   * `colorlight_i9plus_v6.1.md` (updated pin assignments for JTAG, Clock, LED, `U12` SPI Flash, `U6` SDRAM, `U5`/`U9` `B50612D`, DDR2-SODIMM-200P)
-   * `schematic/i9plus-extboard.pdf` (Ext-Board PMOD and expansion header mapping)
-2. **Dedicated External ADC Clock Pin (`MRCC`/`SRCC`):** Route the external low-jitter 36/40 MHz ADC crystal oscillator (`adc_clk_i`) strictly to an Artix-7 **Multi-Region (`MRCC`)** or **Single-Region (`SRCC`)** clock-capable pin (`UG472`). Never source the 45 MHz undersampling ADC clock from an internal `MMCME2_ADV` / `PLLE2_ADV` (ADR-0004).
-3. **3.3 V HR Bank Protection (`DS181`):** Artix-7 HR bank absolute maximum input voltage is `VCCO + 0.55 V` (recommended max `VCCO + 0.20 V`). Confirm `AD9226` `DRVDD = 3.3 V` and level-shift any 5 V tuner/control lines before connecting to `i9plus-extboard` headers.
-4. **Control Bridge Selection:** Use `rtl/bridges/spi_to_csr.sv` when attached to ESP32-P4/STM32/Orange Pi, or `rtl/bridges/axil_to_csr.sv` if instantiated inside a LiteX / MicroBlaze / VexRiscv soft-SoC using the onboard 8 MB SDRAM and 1 GbE PHY.
+## Mandatory Pinout & Bank Voltage Verification Checklist (Before Flashing)
+1. Verify every Ext-Board PMOD/header ball against `wuxx/Colorlight-FPGA-Projects` (`colorlight_i9plus_v6.1.md`, `schematic/i9plus-extboard.pdf`, `doc/i9plus-v6.1-pinout.png`, `doc/i9plus-v6.1-extboard-pinout.png`) and `litex-hub/litex-boards` (`colorlight_i9plus.py`).
+2. Route external low-jitter `adc_clk_i` (36/40 MHz XO) strictly to an Artix-7 **MRCC** or **SRCC** clock-capable pin in the same I/O bank as the `AD9226` data bus.
+3. Confirm `CFGBVS = VCCO` and `CONFIG_VOLTAGE = 3.3` in `.xdc`, and verify `LVCMOS33` bank voltage before connecting any external ADC or MCU interface.

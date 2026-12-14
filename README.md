@@ -1,29 +1,30 @@
 # OpenStrata `[WIP, Work In Progress]`
 
-> **Status:** `[WIP, Work In Progress]` — Architecture, contracts, engineering invariants, hardware dossiers, and scoping literature review phase. **No implementation code is committed yet.** All subsystems are governed by contract-first specifications and five mandatory engineering gates before RTL or firmware authoring begins.
+> **Status:** `[WIP, Work In Progress]` — Architecture, contracts, engineering invariants, advanced DSP research, hardware dossiers, and scoping literature review phase. **No implementation code is committed yet.** All subsystems are governed by contract-first specifications and five mandatory engineering gates before RTL or firmware authoring begins.
 
 **OpenStrata** is a portable, contract-first, hybrid Software-Defined Radio (SDR) platform architecture designed to decouple **RF front-ends**, **multi-vendor FPGA digital down-conversion (DDC)**, **host/MCU real-time DSP kernels**, and **network/UI transports** behind strict, machine-checkable interfaces.
 
 Its reference bring-up pairs a salvaged superheterodyne TV can tuner (FI12xx-class, `EPCOS M1967D` SAW + `TDA9800T`, ~41.25–45.75 MHz IF) and an external high-speed ADC with:
 
 * **Primary FPGA Target:** **Muse Lab iCESugar-Pro v1.3** (`Lattice ECP5 LFE5U-25F-6BG256C`, SODIMM + Dock/ExtBoard) using a 100% open-source synthesis and verification toolchain (`Yosys` + `nextpnr-ecp5` + `Project Trellis` + `Verilator` + `SymbiYosys`).
+* **High-Capacity Portable FPGA Target:** **Muse Lab Colorlight i9+ v6.1 + Ext-Board** (`AMD/Xilinx Artix-7 XC7A50T-1FGG484`, 120 `DSP48E1`, 2,700 Kbit BRAM, 2× Gigabit RGMII PHYs, CH347 USB-C JTAG) supporting both **openXC7** (`Yosys` + `nextpnr-xilinx`) and **AMD Vivado**.
 * **Primary MCU Target:** **ESP32-P4 Rev 1.3** (360 MHz dual-core RV32IMAFC) via **ESP-IDF** (`esp-rs/esp-idf`, `CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y`), isolated strictly behind thin platform adapters because bare-metal `esp-hal` dropped support for pre-v3.0 silicon.
-* **Portability Targets (Configured Templates):**
-  * **FPGAs:** Gowin Tang Primer 25K (`GW5A-LV25MG121`), AMD/Xilinx 7-Series/Zynq, Intel/Altera Cyclone V/10.
+* **Additional Portability Targets (Configured Templates):**
+  * **FPGAs:** Sipeed Tang Primer 25K (`Gowin GW5A-LV25MG121`), generic AMD/Xilinx 7-Series/Zynq, Intel/Altera Cyclone V/10.
   * **Hosts / MCUs / SBCs:** STM32H7/G4/U5 (`embassy-stm32` / RTIC), Linux SBCs (Orange Pi RV2 RISC-V, Orange Pi 6 Plus CIX Sky1 ARMv9, Rockchip RK3588 via `linux-embedded-hal` + `FutureSDR`), and Host Simulation (`embedded-hal-mock` + Verilator/Cocotb).
 
 ---
 
 ## Core Design Philosophy
 
-1. **Write Core Once, Adapt Everywhere (Ports & Adapters):** Zero `esp-idf-*`, `stm32*`, `libc`, or vendor-specific FPGA primitives (`EHXPLLL`, `rPLL`, `DSP48E1`) inside core DSP crates or core RTL.
+1. **Write Core Once, Adapt Everywhere (Ports & Adapters):** Zero `esp-idf-*`, `stm32*`, `libc`, or vendor-specific FPGA primitives (`EHXPLLL`, `rPLL`, `DSP48E1`, `MMCME2_ADV`) inside core DSP crates or core RTL.
 2. **Contract-First Boundaries:** Every hardware/software boundary has a single authoritative artifact:
    * FPGA Register Map $\to$ **SystemRDL 2.0** (`spec/ddc_csr.rdl`) compiled via `PeakRDL`.
    * Intra-FPGA DSP Datapath $\to$ **ARM AMBA AXI4-Stream** (`IHI 0051B`).
    * Portable Bus Drivers $\to$ **`embedded-hal` 1.0** (`I2c`, `SpiDevice`, `Pwm`).
    * I/Q Network Stream $\to$ **ANSI/VITA 49.2-2017** (`vita49`).
    * Control Plane $\to$ Deterministic `no_std` binary schema (`postcard`).
-3. **Scientific & Metrological Rigor:** Bit-exact `0 LSB` RTL verification against `>128-bit` quantized-input oracles, exact Hogenauer CIC bit-growth, convergent round-half-to-even with symmetric saturation, verified CDC/RDC closure, and explicit BMOA (`<B, M, O>`) numerical attribution.
+3. **Modern Scientific DSP & Metrological Rigor:** Covers Filip (2016) Improved Remez, Householder-QR WLS/IRLS/PCLS, strictly PD minimum-phase spectral factorization (Olivier–Barnard + Orchard–Willson / Mian–Nainer / Pei–Lin), IFIR/FRM/Iterated FFA/Sparse/MCM filters, Vesma–Saramäki Modified & Transposed Farrow ASRC, QR-RLS & SR-KF/SR-UKF tracking, MVDR/LCMV/Root-MUSIC/TLS-ESPRIT DOA, invertible NSGT/SST/SWT time-frequency analysis, and Ephraim–Malah MMSE-LSA enhancement — all gated by `0 LSB` RTL verification against `>128-bit` quantized-input oracles and BMOA (`<B, M, O>`) attribution.
 4. **Anti-Bloat Modularity:** Strict file-size budgets (150–400 LOC target; mandatory split review above 600–800 LOC), deep modules (Ousterhout), information hiding along change axes (Parnas), and one ubiquitous vocabulary (Evans).
 
 ---
@@ -42,17 +43,20 @@ OpenStrata/
 │   │   ├── limitations-and-risks.md                # Physical, silicon, RF, and ecosystem limitations
 │   │   ├── contracts-and-interfaces.md             # Contract-first boundaries & API design rules
 │   │   └── glossary.md                             # Ubiquitous language, physical units & error taxonomy
+│   ├── dsp/
+│   │   └── advanced-dsp-research.md                # Modern FIR/phase, Farrow/ASRC/CS, adaptive/Kalman/DOA, TF/wavelets
 │   ├── adr/
 │   │   ├── 0001-ports-and-adapters-five-layer-architecture.md
 │   │   ├── 0002-esp32p4-rev13-esp-idf-boundary.md
 │   │   ├── 0003-fpga-axi4s-systemrdl-fusesoc-portability.md
-│   │   └── 0004-bandpass-undersampling-and-external-adc-clocking.md
+│   │   ├── 0004-bandpass-undersampling-and-external-adc-clocking.md
+│   │   └── 0005-modern-dsp-architecture-and-physics-vs-inference-boundary.md
 │   ├── literature/
 │   │   └── literature-review.md                    # Scoping review (arXiv, IEEE/ACM, Lacuna, CAPES/SBrT)
 │   └── references/
 │       ├── bibliography.md                         # Complete verified national & international bibliography
-│       ├── boards-and-hardware-docs.md             # iCESugar-Pro v1.3 + Dock, ESP32-P4 v1.3, SBCs, RF AFE
-│       └── languages-and-toolchains.md             # Rust, SystemVerilog, SystemRDL, FuseSoC, verification
+│       ├── boards-and-hardware-docs.md             # iCESugar-Pro v1.3, Colorlight i9+ XC7A50T, ESP32-P4 v1.3, SBCs, RF AFE
+│       └── languages-and-toolchains.md             # Rust, SystemVerilog, SystemRDL, FuseSoC, openXC7, verification
 ├── spec/                                           # Single source of truth contracts (SystemRDL, wire schemas)
 ├── hardware/                                       # Schematics, BOM, bench RF characterization logs
 ├── rtl/
@@ -60,8 +64,9 @@ OpenStrata/
 │   ├── bridges/                                    # SPI-to-CSR and AXI4-Lite-to-CSR adapters
 │   └── targets/
 │       ├── lattice_icesugar_pro_v1_3_dock/         # Primary target: iCESugar-Pro v1.3 + Dock (LFE5U-25F)
+│       ├── xilinx_colorlight_i9plus_xc7a50t/       # High-capacity target: Colorlight i9+ v6.1 + Ext-Board (XC7A50T)
 │       ├── gowin_tang_primer_25k/                  # Template: Sipeed Tang Primer 25K (GW5A-25)
-│       ├── xilinx_7series/                         # Template: AMD/Xilinx Artix-7 / Zynq-7000
+│       ├── xilinx_7series/                         # Generic template: AMD/Xilinx Artix-7 / Zynq-7000
 │       └── altera_cyclone/                         # Template: Intel/Altera Cyclone V / 10
 ├── sim/
 │   ├── cocotb/                                     # Co-simulation scoreboards (Verilator + Cocotb)
@@ -69,7 +74,7 @@ OpenStrata/
 │   └── oracles/                                    # >128-bit golden models (mpmath / Julia BigFloat)
 ├── crates/
 │   ├── sdr-core/                                   # Layer 0+1: types, errors, port traits, VITA-49/Postcard
-│   ├── sdr-dsp/                                    # Layer 2: SignalStage pipeline, demodulators, VSB EQ
+│   ├── sdr-dsp/                                    # Layer 2: SignalStage pipeline, demodulators, VSB EQ, modern DSP
 │   ├── driver-tuner-fi12xx/                        # Layer 3: I2C PLL + AGC driver (embedded-hal 1.0)
 │   └── driver-fpga-ddc/                            # Layer 3: SystemRDL-derived CSR driver (embedded-hal 1.0)
 ├── targets/
@@ -91,10 +96,11 @@ OpenStrata/
 | [Limitations & Risks](docs/architecture/limitations-and-risks.md) | Silicon, analog front-end, timing, jitter, and ecosystem constraints |
 | [Contracts & Interfaces](docs/architecture/contracts-and-interfaces.md) | Boundary authority, SystemRDL/AXI4-S/VITA-49/Postcard contracts, change protocol |
 | [Ubiquitous Glossary](docs/architecture/glossary.md) | Canonical vocabulary, SI units, fixed-point formats, error semantics |
+| [Advanced & Modern DSP Research](docs/dsp/advanced-dsp-research.md) | FIR/phase synthesis, Farrow/ASRC/GPR/CS, QR-RLS/Kalman/DOA, TF/wavelets/MMSE-LSA |
 | [Literature Review](docs/literature/literature-review.md) | Scoping review across arXiv, IEEE/ACM, IEICE/Lacuna, and CAPES/BDTD/SBrT |
 | [Complete Bibliography](docs/references/bibliography.md) | Verified international, Brazilian national, and normative references |
 | [Boards & Hardware Dossier](docs/references/boards-and-hardware-docs.md) | Datasheets, pinouts, schematics, and bring-up checklists for every board |
-| [Languages & Toolchains](docs/references/languages-and-toolchains.md) | Language standards, EDA flows, crates, sanitizers, and formal verification tools |
+| [Languages & Toolchains](docs/references/languages-and-toolchains.md) | Language standards, EDA flows (`OSS CAD`, `openXC7`, Vivado), crates, formal verification |
 
 ---
 
