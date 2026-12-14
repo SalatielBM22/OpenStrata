@@ -1,41 +1,40 @@
-# Rust / Cargo
+# Rust & Cargo
 /target/
 **/target/
 Cargo.lock
 
-# ESP-IDF / Espressif
-**/build/
-**/sdkconfig
-**/sdkconfig.old
-**/managed_components/
-**/.embuild/
+# ESP-IDF / embuild artifacts
+.embuild/
+sdkconfig
+sdkconfig.old
+managed_components/
 
-# FPGA / EDA / Simulation
+# FPGA / EDA build & simulation outputs
+build/
+obj_dir/
+sim_build/
 *.bit
 *.svf
 *.bin
 *.fs
 *.json
 *.config
-*.rpt
-*.log
 *.vcd
 *.fst
 *.ghw
-obj_dir/
-sim_build/
+*.log
+*.rpt
+*.tim
+*.xml
 results.xml
-impl/
-work/
-
-# Python / Verification
 __pycache__/
-*.py[cod]
-.venv/
+*.pyc
 .pytest_cache/
+.venv/
 
-# OS / Editor
+# OS & Editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+*.swp
