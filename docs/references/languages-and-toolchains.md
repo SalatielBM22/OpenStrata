@@ -2,7 +2,7 @@
 
 > **Status:** `[WIP, Work In Progress]` — Authoritative Engineering Stack
 
-This document specifies every language standard, compiler/EDA toolchain, Rust crate, and verification framework used across OpenStrata so that there are zero undocumented tool dependencies or version ambiguities.
+This document specifies every language standard, compiler/EDA toolchain, Rust crate, and offline synthesis/verification framework used across OpenStrata so that there are zero undocumented tool dependencies or version ambiguities.
 
 ---
 
@@ -11,10 +11,10 @@ This document specifies every language standard, compiler/EDA toolchain, Rust cr
 | Language | Standard / Profile | Role in OpenStrata | Mandatory Rules & Official Reference |
 | :--- | :--- | :--- | :--- |
 | **Rust** | Edition 2024 (MSRV $\ge$ 1.85; `core::error::Error` in `no_std`) | Layers 0–4: `sdr-core`, `sdr-dsp`, portable drivers (`embedded-hal` 1.0), ESP32-P4 ESP-IDF adapter, STM32 & Linux SBC adapters | `#![no_std]` and `#![forbid(unsafe_code)]` in Layers 0–3; `unsafe` confined strictly to Layer 4 DMA/MMIO adapters and verified under Miri/audit. Ref: *The Rust Reference* & *Rust API Guidelines* (`https://rust-lang.github.io/api-guidelines/`). |
-| **SystemVerilog** | **IEEE Std 1800-2017 / 1800-2023** (strict vendor-neutral synthesizable subset) | `rtl/core/` (AXI4-S DDC pipeline), `rtl/bridges/`, `rtl/targets/` shells | `logic`, `always_ff @(posedge clk)` (`<=`), `always_comb` (`=` with top defaults), `localparam`. Zero vendor primitives in `rtl/core/`. Optional `sv2v` lowering when targeting legacy Verilog-only tools. |
+| **SystemVerilog** | **IEEE Std 1800-2017 / 1800-2023** (strict vendor-neutral synthesizable subset) | `rtl/core/` (AXI4-S DDC/Farrow/FRM/QR-RLS pipelines), `rtl/bridges/`, `rtl/targets/` shells | `logic`, `always_ff @(posedge clk)` (`<=`), `always_comb` (`=` with top defaults), `localparam`. Zero vendor primitives in `rtl/core/`. Optional `sv2v` lowering when targeting legacy Verilog-only tools. |
 | **SystemRDL** | **Accellera SystemRDL 2.0** | `spec/ddc_csr.rdl` (Single Source of Truth for FPGA CSR registers) | Compiled via `PeakRDL-regblock` to SystemVerilog and exported to Rust register types. Ref: `https://www.accellera.org/downloads/standards/systemrdl`. |
-| **Python 3.11+** | Offline Verification & Co-Simulation Only | `sim/cocotb/` testbenches, `sim/oracles/` (`mpmath` `mp.dps >= 50`), filter coefficient synthesis (`NumPy`/`SciPy`) | Never part of runtime embedded/FPGA execution. Deterministic seeded generators + `0 LSB` scoreboards. |
-| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & FIR Synthesis | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), convex/Remez/minimum-phase compensation FIR design | Optional complementary numerical oracle for `>128-bit` cross-checks and ABNT NBR 5891 reporting. |
+| **Python 3.11+** | Offline Synthesis, Verification & Co-Simulation Only | `sim/cocotb/` testbenches, `sim/oracles/` (`mpmath` `mp.dps >= 50`), convex/minimax FIR & Farrow design (`SciPy`, `CVXPY`/`Clarabel`, `FINUFFT`), BMOA audits | Never part of runtime embedded/FPGA execution. Deterministic seeded generators + `0 LSB` scoreboards. |
+| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & Convex/Minimax FIR Synthesis | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), Filip (2016) Remez, Olivier–Barnard PD Cholesky + Orchard–Willson spectral factorization, FWL/Pareto optimization | Optional complementary numerical oracle for `>128-bit` cross-checks and ABNT NBR 5891 reporting. |
 
 ---
 
@@ -43,12 +43,12 @@ This document specifies every language standard, compiler/EDA toolchain, Rust cr
 Where dual-licensed `MIT OR Apache-2.0` (verified before adding to `Cargo.toml`), OpenStrata's Layer 2 (`sdr-dsp`) is designed to reuse safe, `#![no_std]`, `#![forbid(unsafe_code)]`, allocation-free Rust DSP primitives from the maintainer's ecosystem:
 * `SM-Acoustics/rtcore-dsp` — Fixed-point `Q1.15`/`Q1.31`, `Double64`, TPDF dither, SIMD primitives.
 * `SM-Acoustics/rtwin` — Spectral windows (Blackman-Harris, Kaiser, Flat-Top) + ENBW/CG/COLA metrology.
-* `SalatielBM22/TimeLessFFT` / `SM-Acoustics/rtfft-rs` — Allocation-free multi-ISA SIMD FFT/RFFT for waterfall PSD and fast convolution.
+* `SalatielBM22/TimeLessFFT` / `SM-Acoustics/rtfft-rs` — Allocation-free multi-ISA SIMD FFT/RFFT for WOLA STFT, PBFDAF/MDF, and waterfall PSD.
 * `SM-Acoustics/rtconv-simd` — Partitioned FIR/convolution for VSB SAW equalization.
 
 ---
 
-## 3. FPGA, Simulation, Formal & Contract Toolchains
+## 3. FPGA, Simulation, Formal & Offline DSP Toolchains
 
 | Category | Tool | Purpose & Target Coverage | Official Reference |
 | :--- | :--- | :--- | :--- |
@@ -56,8 +56,10 @@ Where dual-licensed `MIT OR Apache-2.0` (verified before adding to `Cargo.toml`)
 | **CSR Generation** | **PeakRDL + `PeakRDL-regblock`** | Compiles `spec/ddc_csr.rdl` (SystemRDL 2.0) $\to$ SystemVerilog CSR + Rust docs/maps | `https://peakrdl.readthedocs.io/` |
 | **Lint & Fast Sim** | **Verilator** (`--lint-only -Wall --trace-fst`) | Static RTL lint + cycle-accurate C++/Python co-simulation | `https://verilator.org/` |
 | **Co-Simulation** | **Cocotb** | Python async testbenches comparing RTL outputs bit-for-bit (`0 LSB`) vs. golden models | `https://docs.cocotb.org/` |
-| **Formal Verification** | **SymbiYosys (`sby`) + Z3 / Bitwuzla** | SVA Bounded Model Checking (BMC), k-induction, and `equiv_*` proofs (especially Gray async FIFO & AXI4-S handshakes) | `https://symbiyosys.readthedocs.io/` |
-| **Open-Source ECP5 Flow (Primary)** | **OSS CAD Suite**: `Yosys` + `nextpnr-ecp5` + `Project Trellis` (`ecppack`) + `openFPGALoader` | 100% open-source synthesis, place-and-route, STA, and flashing for **iCESugar-Pro v1.3 (`LFE5U-25F`)** | `https://github.com/YosysHQ/oss-cad-suite-build` |
-| **Gowin Flow (Template)** | `Yosys` + `nextpnr-himbaechel` + `Apicula` (or **Gowin EDA** for full STA/hard IP) | Synthesis & flashing for **Sipeed Tang Primer 25K (`GW5A-25`)** | `https://github.com/YosysHQ/apicula` |
-| **Proprietary Flows (Templates)** | **AMD Vivado** / **Intel Quartus Prime** | Synthesis & STA for Xilinx 7-Series/Zynq and Altera Cyclone templates via Edalize | Vendor portals |
+| **Formal Verification** | **SymbiYosys (`sby`) + Z3 / Bitwuzla** | SVA Bounded Model Checking (BMC), k-induction, and `equiv_*` proofs (Gray async FIFO & AXI4-S handshakes) | `https://symbiyosys.readthedocs.io/` |
+| **Open-Source ECP5 Flow (Primary A)** | **OSS CAD Suite**: `Yosys` + `nextpnr-ecp5` + `Project Trellis` (`ecppack`) + `openFPGALoader` | 100% open-source synthesis, P&R, STA, and flashing for **iCESugar-Pro v1.3 (`LFE5U-25F`)** | `https://github.com/YosysHQ/oss-cad-suite-build` |
+| **Open-Source 7-Series Flow (Co-Primary B)** | **`openXC7`**: `Yosys` + `openXC7/nextpnr` (`nextpnr-xilinx`) + `prjxray` / `prjxray-db` + `OpenOCD` / `openFPGALoader` | Open-source synthesis, P&R, and flashing for **Muse Lab Colorlight i9+ v6.1 (`XC7A50T-FGG484`)** | `https://github.com/orgs/openXC7/repositories` |
+| **Vendor Sign-Off Flows** | **AMD Vivado** / **Gowin EDA** / **Intel Quartus Prime** | Full worst-case STA closure (`.xdc`/`.sdc`), RGMII 1 GbE timing on `XC7A50T`, and Tang Primer 25K / Cyclone templates | Vendor portals |
+| **Gowin Open Flow (Template)** | `Yosys` + `nextpnr-himbaechel` + `Apicula` | Open-source flow for **Sipeed Tang Primer 25K (`GW5A-25`)** | `https://github.com/YosysHQ/apicula` |
+| **Offline DSP Synthesis** | `pm-remez` (Filip 2016), `CVXPY` + `Clarabel`/`SCS` (LP/SOCP/SDP), `mpmath`, `FINUFFT` | Offline minimax/convex FIR, Farrow ASRC, spectral factorization, and `>128-bit` oracles | SciPy / CVXPY / Flatiron FINUFFT docs |
 | **Software Verification** | `cargo clippy`, `cargo +nightly miri test`, ASan/UBSan/TSan, `cargo-call-stack` | Static lint, Stacked/Tree Borrows aliasing soundness, UB/race detection, static stack depth | Rust & LLVM Sanitizers docs |
