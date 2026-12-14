@@ -1,0 +1,15 @@
+OpenStrata
+Copyright 2026 Salatiel Mangabeira Barbosa Matos (SalatielBM22)
+
+This product includes software and hardware research documentation developed by
+Salatiel Mangabeira Barbosa Matos (https://github.com/SalatielBM22/OpenStrata).
+
+REGULATORY & RECEIVE-ONLY NOTICE (Apache License 2.0, Section 4(d)):
+OpenStrata is an educational and scientific research architecture designed
+strictly for passive Receive-Only (RX-Only) Digital Signal Processing (DSP)
+experimentation on low-cost hardware (BOM). It contains zero RF transmission
+(TX) functionality. Users are solely responsible for complying with all
+applicable telecommunications, spectrum, and privacy laws (including ANATEL,
+FCC, and ITU regulations) and must never use derivatives for unauthorized RF
+transmission, interference, or interception/decryption of private
+communications. See LEGAL.md for full terms.
