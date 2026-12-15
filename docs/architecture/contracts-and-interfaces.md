@@ -8,17 +8,18 @@ OpenStrata applies **Contract-First Engineering** and disciplined **API Design**
 
 ## 1. Authoritative Boundary Artifacts
 
-Every boundary has **exactly one** machine-checkable source of truth. Duplicate handwritten definitions across docs, RTL, and Rust are prohibited.
+Every boundary has **exactly one** machine-checkable source of truth. Duplicate handwritten definitions across docs, RTL, Amaranth generators, and Rust are prohibited.
 
 | Boundary | Provider | Consumer(s) | Authoritative Artifact | Generation / Verification Mechanism |
 | :--- | :--- | :--- | :--- | :--- |
 | **B1 — FPGA Control & Status Registers (CSR)** | FPGA Gateware (`rtl/core/`, `rtl/bridges/`) | `crates/driver-fpga-ddc` (Rust `no_std`) | `spec/ddc_csr.rdl` (Accellera **SystemRDL 2.0**) | `PeakRDL-regblock` $\to$ SystemVerilog CSR block (`hwif_in`/`hwif_out`); PeakRDL exporter $\to$ Rust register definitions + Cocotb register test |
-| **B2 — Intra-FPGA DSP Datapath** | Each `rtl/core/*.sv` DSP stage | Downstream `rtl/core/*.sv` stage | **ARM AMBA AXI4-Stream** (`IHI 0051B`) profile in `spec/axi4s-profile.md` | Verilator `--lint-only -Wall` + SVA handshake assertions (`tvalid` stability until `tready`) |
+| **B2 — Intra-FPGA DSP Datapath** | Each `rtl/core/` DSP stage (Amaranth or SystemVerilog) | Downstream `rtl/core/` stage | **ARM AMBA AXI4-Stream** (`IHI 0051B`) profile in `spec/axi4s-profile.md` | `amaranth.lib.wiring` signature checks + Verilator `--lint-only -Wall` + SVA handshake assertions (`tvalid` stability until `tready`) |
 | **B3 — Physical Bus Abstraction** | Platform HALs (`esp-idf-hal`, `embassy-stm32`, `linux-embedded-hal`, `embedded-hal-mock`) | Layer 3 front-end & DDC drivers (`crates/driver-*`, `crates/frontend-*`) | **`embedded-hal` 1.0** (`I2c`, `SpiDevice`, `Pwm`) | Rust type-checker + `embedded-hal-mock` contract test suite on host |
 | **B4 — Host DSP Stage Interface** | DSP algorithms (`crates/sdr-dsp`) | `targets/*` (`esp32p4-idf`, `linux-sbc`, `host-sim`) | `crates/sdr-core` port traits (`SignalStage`, `RfFrontend`, `DdcEngine`, `IqStreamSource`) | Host unit tests + `>128-bit` oracle tests + SemVer checks |
 | **B5 — I/Q Network Stream** | Host network plane (`targets/*`) | Desktop/WebSDR/CLI clients | **ANSI/VITA 49.2-2017** profile (`spec/vita49-profile.md`, crate `vita49`) | Wire round-trip & malformed-packet boundary tests |
 | **B6 — Control & Telemetry RPC** | Host control plane | Web UI / CLI / Automation | `spec/control-schema.md` (**Postcard** versioned schema) | Deterministic serialization vectors + backward-compatibility tests |
 | **B7 — RF Front-End Profile & Calibration** | Front-end driver / profile (`spec/profiles/`) | `HybridTuningPlanner` (`sdr-core`) & `PassbandEqualizer` (`sdr-dsp`) | `spec/frontend-profile-schema.md` (`FrontendCapabilities` + `PassbandCalibration`) | Boundary validation + multi-receiver `HybridTuningPlanner` property tests (`ADR-0006`) |
+| **B8 — Pre-Quantized DSP Coefficient & VLSI Schedule Manifest** | `sim/oracles/` (`Python/mpmath` & `Julia/BigFloat` `>128-bit`) | `rtl/core/` Amaranth DSP generators (`ADR-0007`) & `sim/cocotb/` `0 LSB` scoreboards | `spec/dsp-coeff-manifest.schema.json` (**JSON Schema 2020-12**, shared with `TesseraSyn`) | Fail-loud consumer audit: dual SHA-256 (`payloadSha256`, `tapsBinarySha256`), exact $Q_{m.n}$ bounds, recalculated $L_1$-norm bit-growth, Parhi folding ($D_F \ge 0$) / C-slowing checks, and zero implicit re-quantization |
 
 ---
 
@@ -36,6 +37,7 @@ Every boundary has **exactly one** machine-checkable source of truth. Duplicate 
 * **Validate strictly at edges:**
   * User/network control requests (`Hz`, `SampleRateHz`, `DecimationRatio`, `GainDb`).
   * Untrusted external hardware reads (I2C PLL status byte, FPGA CSR `MAGIC`/`VERSION` registers, VITA-49 packet headers).
+  * Pre-quantized DSP coefficient manifests (`spec/dsp-coeff-manifest.schema.json`) before Amaranth elaborates RTL.
 * **Trust validated newtypes internally:** Once constructed as `FrequencyHz`, `ValidDecimationRatio`, or `ValidatedFtw`, inner DSP kernels (`sdr-dsp`) operate without redundant runtime checks.
 
 ### 2.4 Consistent Error Semantics (`no_std`)
@@ -76,8 +78,8 @@ Never modify RTL or Rust implementation first and back-fill the contract afterwa
 
 1. **Propose** the consumer need and assess backward-compatibility impact (SemVer / CSR version).
 2. **Edit** the canonical artifact under `spec/` or `crates/sdr-core`.
-3. **Review** the contract diff across both provider (RTL / driver) and consumer (DSP / host / client) views.
-4. **Regenerate** derived RTL CSR blocks (`PeakRDL`) and Rust types using pinned, offline, least-privilege generators.
+3. **Review** the contract diff across both provider (RTL / oracle / driver) and consumer (DSP / Amaranth / host / client) views.
+4. **Regenerate** derived RTL CSR blocks (`PeakRDL`), Amaranth-emitted datapaths, and Rust types using pinned, offline, least-privilege generators.
 5. **Update** provider and consumer implementations against the regenerated contract.
-6. **Verify** both sides against the *same* contract artifact (Verilator/Cocotb + Rust mock & round-trip tests).
+6. **Verify** both sides against the *same* contract artifact (Amaranth/Verilator/Cocotb + Rust mock & round-trip tests).
 7. **Merge** only when generated diffs are audited and all contract tests pass.
