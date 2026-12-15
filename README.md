@@ -23,7 +23,7 @@ Its reference low-BOM bring-up pairs a salvaged superheterodyne TV can tuner (FI
 1. **Write Core Once, Adapt Everywhere (Ports & Adapters):** Zero `esp-idf-*`, `stm32*`, `libc`, vendor-specific FPGA primitives (`EHXPLLL`, `rPLL`, `DSP48E1`, `MMCME2_ADV`), or receiver-specific tuner math inside core DSP crates or core RTL.
 2. **Contract-First Boundaries:** Every hardware/software boundary has a single authoritative artifact:
    * FPGA Register Map $\to$ **SystemRDL 2.0** (`spec/ddc_csr.rdl`) compiled via `PeakRDL`.
-   * Intra-FPGA DSP Datapath $\to$ **ARM AMBA AXI4-Stream** (`IHI 0051B`).
+   * Intra-FPGA DSP Datapath $\to$ **ARM AMBA AXI4-Stream** (`IHI 0051B`), combining **Amaranth HDL (Python)** generators for math-driven parameterized DSP datapaths with pure **SystemVerilog** shells, CDC/RDC, and formal boundaries (`ADR-0007`).
    * RF Front-End Capabilities & Calibration $\to$ Declarative **Front-End Profile** (`spec/frontend-profile-schema.md`) + `HybridTuningPlanner`.
    * Portable Bus Drivers $\to$ **`embedded-hal` 1.0** (`I2c`, `SpiDevice`, `Pwm`).
    * I/Q Network Stream $\to$ **ANSI/VITA 49.2-2017** (`vita49`).
@@ -58,18 +58,19 @@ OpenStrata/
 │   │   ├── 0003-fpga-axi4s-systemrdl-fusesoc-portability.md
 │   │   ├── 0004-bandpass-undersampling-and-external-adc-clocking.md
 │   │   ├── 0005-modern-dsp-architecture-and-physics-vs-inference-boundary.md
-│   │   └── 0006-receiver-agnostic-frontend-abstraction-and-hybrid-tuning.md
+│   │   ├── 0006-receiver-agnostic-frontend-abstraction-and-hybrid-tuning.md
+│   │   └── 0007-hybrid-amaranth-systemverilog-gateware.md
 │   ├── literature/
 │   │   └── literature-review.md                    # Scoping review (arXiv, IEEE/ACM, Lacuna, CAPES/SBrT)
 │   └── references/
 │       ├── bibliography.md                         # Complete verified national & international bibliography
 │       ├── boards-and-hardware-docs.md             # iCESugar-Pro v1.3, Colorlight i9+ XC7A50T, ESP32-P4 v1.3, SBCs, RF AFE
-│       └── languages-and-toolchains.md             # Rust, SystemVerilog, SystemRDL, FuseSoC, openXC7, verification
+│       └── languages-and-toolchains.md             # Rust, SystemVerilog, Amaranth, SystemRDL, FuseSoC, openXC7, verification
 ├── spec/                                           # [Apache-2.0] Single source of truth contracts (SystemRDL, profiles, wire)
 ├── hardware/                                       # [CERN-OHL-W-2.0] Schematics, BOM, bench RF characterization logs
-├── rtl/                                            # [CERN-OHL-W-2.0] Multi-vendor SystemVerilog gateware
-│   ├── core/                                       # Vendor-neutral AXI4-Stream DDC core (Real IF & Zero-IF I/Q)
-│   ├── bridges/                                    # SPI-to-CSR and AXI4-Lite-to-CSR adapters
+├── rtl/                                            # [CERN-OHL-W-2.0] Multi-vendor gateware (SystemVerilog + Amaranth)
+│   ├── core/                                       # Vendor-neutral AXI4-Stream DDC core (Amaranth DSP + SystemVerilog CDC/top)
+│   ├── bridges/                                    # SystemVerilog SPI-to-CSR and AXI4-Lite-to-CSR adapters
 │   └── targets/
 │       ├── lattice_icesugar_pro_v1_3_dock/         # Primary target: iCESugar-Pro v1.3 + Dock (LFE5U-25F)
 │       ├── xilinx_colorlight_i9plus_xc7a50t/       # High-capacity target: Colorlight i9+ v6.1 + Ext-Board (XC7A50T)
@@ -77,9 +78,9 @@ OpenStrata/
 │       ├── xilinx_7series/                         # Generic template: AMD/Xilinx Artix-7 / Zynq-7000
 │       └── altera_cyclone/                         # Template: Intel/Altera Cyclone V / 10
 ├── sim/                                            # Verification & golden models
-│   ├── cocotb/                                     # [MPL-2.0] Co-simulation scoreboards (Verilator + Cocotb)
+│   ├── cocotb/                                     # [MPL-2.0] Co-simulation scoreboards (Verilator + Cocotb + Amaranth sim)
 │   ├── formal/                                     # [CERN-OHL-W-2.0] SVA & SymbiYosys (.sby) formal proofs
-│   └── oracles/                                    # [MPL-2.0] >128-bit golden models (mpmath / Julia BigFloat)
+│   └── oracles/                                    # [MPL-2.0] >128-bit golden models & quantized manifests (mpmath / Julia)
 ├── crates/                                         # Portable no_std Rust workspace
 │   ├── sdr-core/                                   # [Apache-2.0] Layer 0+1: types, errors, RfFrontend, HybridTuningPlanner
 │   ├── sdr-dsp/                                    # [MPL-2.0] Layer 2: SignalStage pipeline, PassbandEqualizer, modern DSP
@@ -110,10 +111,11 @@ OpenStrata/
 | [Contracts & Interfaces](docs/architecture/contracts-and-interfaces.md) | Boundary authority, SystemRDL/AXI4-S/VITA-49/Postcard/Frontend contracts |
 | [Ubiquitous Glossary](docs/architecture/glossary.md) | Canonical vocabulary, SI units, fixed-point formats, error semantics |
 | [Advanced & Modern DSP Research](docs/dsp/advanced-dsp-research.md) | FIR/phase synthesis, Farrow/ASRC/GPR/CS, QR-RLS/Kalman/DOA, TF/wavelets/MMSE-LSA |
+| [Hybrid Amaranth + SystemVerilog Gateware (`ADR-0007`)](docs/adr/0007-hybrid-amaranth-systemverilog-gateware.md) | Amaranth parameterized DSP datapaths under pure SystemVerilog silicon shells & CDC |
 | [Literature Review](docs/literature/literature-review.md) | Scoping review across arXiv, IEEE/ACM, IEICE/Lacuna, and CAPES/BDTD/SBrT |
 | [Complete Bibliography](docs/references/bibliography.md) | Verified international, Brazilian national, and normative references |
 | [Boards & Hardware Dossier](docs/references/boards-and-hardware-docs.md) | Datasheets, pinouts, schematics, and bring-up checklists for every board |
-| [Languages & Toolchains](docs/references/languages-and-toolchains.md) | Language standards, EDA flows (`OSS CAD`, `openXC7`, Vivado), crates, formal verification |
+| [Languages & Toolchains](docs/references/languages-and-toolchains.md) | Language standards, Amaranth/SystemVerilog EDA flows (`OSS CAD`, `openXC7`, Vivado), crates, formal tools |
 
 ---
 
@@ -128,7 +130,7 @@ OpenStrata is provided strictly **"AS IS"** for lawful educational, scientific, 
 OpenStrata uses a stratified licensing model governed by **[LICENSING.md](LICENSING.md)** and **[REUSE.toml](REUSE.toml)**:
 
 * **`MPL-2.0`** (*Mozilla Public License 2.0*): Core real-time DSP engine (`crates/sdr-dsp/`), platform runtime adapters (`targets/*`), and verification testbenches/oracles (`sim/cocotb/`, `sim/oracles/`).
-* **`CERN-OHL-W-2.0`** (*CERN Open Hardware Licence v2 — Weakly Reciprocal*): Multi-vendor FPGA gateware (`rtl/`), hardware schematics/PCB/BOM (`hardware/`), and formal hardware proofs (`sim/formal/`).
+* **`CERN-OHL-W-2.0`** (*CERN Open Hardware Licence v2 — Weakly Reciprocal*): Multi-vendor FPGA gateware (`rtl/` — both SystemVerilog and Amaranth generators), hardware schematics/PCB/BOM (`hardware/`), and formal hardware proofs (`sim/formal/`).
 * **`Apache-2.0`** (*Apache License 2.0*, [LICENSE-APACHE](LICENSE-APACHE)): Authoritative contracts and wire/CSR schemas (`spec/`), core vocabulary and traits (`crates/sdr-core/`), portable generic hardware drivers (`crates/driver-*`, `crates/frontend-*`), and documentation (`docs/`).
 
 Unless explicitly stated otherwise in a file's SPDX header, any contribution submitted to OpenStrata is licensed under the applicable license for its target directory in `REUSE.toml`.

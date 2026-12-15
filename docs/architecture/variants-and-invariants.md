@@ -10,7 +10,7 @@ A disciplined engineering system explicitly separates **Invariants** (properties
 
 ### I1. Architectural & Dependency Invariants
 * **I1.1 Strict Dependency Direction:** `crates/sdr-core`, `crates/sdr-dsp`, `crates/driver-tuner-fi12xx`, `crates/frontend-*`, and `crates/driver-fpga-ddc` MUST compile cleanly for host (`x86_64`/`aarch64`) and bare-metal `no_std` targets with zero dependency on `esp-idf-*`, `embassy-*`, `stm32*`, or `libc`.
-* **I1.2 Zero Vendor Primitives in `rtl/core/`:** Files under `rtl/core/` MUST NOT instantiate `EHXPLLL`, `MULT18X18`, `ALU54D`, `rPLL`, `DSP48E1`, `MMCME2_ADV`, `RAMB36E1`, `ALTPLL`, or any vendor-encrypted IP.
+* **I1.2 Zero Vendor Primitives in `rtl/core/`:** Files under `rtl/core/` (both hand-authored SystemVerilog and Amaranth-generated DSP modules) MUST NOT instantiate `EHXPLLL`, `MULT18X18`, `ALU54D`, `rPLL`, `DSP48E1`, `MMCME2_ADV`, `RAMB36E1`, `ALTPLL`, or any vendor-encrypted IP.
 * **I1.3 Single Source of Truth per Boundary:** Register definitions exist authoritatively only in `spec/ddc_csr.rdl`; wire schemas exist only under `spec/`. Handwritten duplicate address tables are forbidden.
 * **I1.4 File-Size & Anti-Bloat Budget:** Source files target 150–400 LOC; crossing 600–800 LOC (excluding generated files or LUTs) blocks merge until decomposed along a cohesive responsibility axis.
 * **I1.5 Stratified License Purity (`LICENSING.md` / `REUSE.toml`):** Every file MUST carry an explicit SPDX header matching its boundary tier: **`MPL-2.0`** (`crates/sdr-dsp`, `targets/`, `sim/cocotb`, `sim/oracles`), **`CERN-OHL-W-2.0`** (`hardware/`, `rtl/`, `sim/formal`), and **`Apache-2.0`** (`spec/`, `crates/sdr-core`, `crates/driver-*`, `crates/frontend-*`, `docs/`). `Apache-2.0` crates MUST NOT depend on `MPL-2.0` crates, and no `GPL`/`AGPL` code may be copied into the repository.
@@ -29,11 +29,12 @@ A disciplined engineering system explicitly separates **Invariants** (properties
   $$W_{\text{cic}} = W_{\text{in}} + \left\lceil N \log_2(R \cdot M) \right\rceil$$
   Modulo wrap-around is permitted **strictly** inside the exact-width CIC integrators/combs and forbidden everywhere else.
 * **I3.2 Zero Silent Truncation or Wrap-Around:** Outside CIC stages, every fixed-point width reduction MUST apply **convergent round-half-to-even** (`guard`/`round`/`sticky`) or TPDF dither (audio output) paired with **explicit symmetric saturation**.
-* **I3.3 Strict Synchronous RTL & Zero Unsynchronized Crossings:**
-  * Sequential blocks use `always_ff @(posedge clk)` with non-blocking `<=`; combinational blocks use `always_comb` with blocking `=` and full top-of-block default assignments (`verilator --lint-only -Wall` with zero warnings).
-  * Multi-bit Clock Domain Crossings (e.g., `adc_clk` $\leftrightarrow$ `host_bus_clk`) MUST use a Gray-code asynchronous FIFO (Cummings SNUG 2002) with verified pointer synchronization; 2-FF synchronizers are strictly limited to single-bit control signals.
+* **I3.3 Strict Synchronous RTL, Hybrid Gateware Discipline (`ADR-0007`) & Zero Unsynchronized Crossings:**
+  * Hand-authored SystemVerilog uses `always_ff @(posedge clk)` (`<=`) and `always_comb` (`=` with full top-of-block default assignments), passing `verilator --lint-only -Wall` with zero warnings.
+  * Amaranth-generated DSP datapaths MUST use `amaranth.lib.wiring` (`Signature`/`Component`), consume pre-quantized integer manifests from `sim/oracles/` (zero silent re-quantization), follow synchronous-reset discipline on DSP/BRAM paths, and pass post-synthesis utilization audits confirming DSP/BRAM inference without LUT leakage.
+  * Multi-bit Clock Domain Crossings (e.g., `adc_clk` $\leftrightarrow$ `host_bus_clk`) MUST use a hand-authored SystemVerilog Gray-code asynchronous FIFO (Cummings SNUG 2002) with verified pointer synchronization; 2-FF synchronizers are strictly limited to single-bit control signals.
   * Every clock domain MUST implement async-assert, sync-deassert reset sequencing with explicit RDC isolation and zero combinational clock gating (`clk & en` forbidden).
-* **I3.4 Bit-Exact `0 LSB` Oracle Parity:** Every RTL DSP block MUST match its bit-exact fixed-point golden model with **0 LSB discrepancy**, and the golden model's transfer error MUST be audited against a `>128-bit` quantized-input oracle (`mpmath` `mp.dps >= 50` or Julia `BigFloat`).
+* **I3.4 Bit-Exact `0 LSB` Oracle Parity:** Every RTL DSP block (SystemVerilog or Amaranth-generated) MUST match its bit-exact fixed-point golden model with **0 LSB discrepancy**, and the golden model's transfer error MUST be audited against a `>128-bit` quantized-input oracle (`mpmath` `mp.dps >= 50` or Julia `BigFloat`).
 
 ### I4. Real-Time Software, Advanced DSP & Numerical Invariants
 * **I4.1 Zero Allocation & Zero Locks in Real-Time Callbacks:** Hard real-time ISRs, DMA callbacks, and the DSP processing loop MUST perform zero heap allocations, zero blocking mutexes, and zero blocking I/O.

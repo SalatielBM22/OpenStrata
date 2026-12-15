@@ -76,7 +76,7 @@ To make demodulators, equalizers, and channel filters effortless to replace with
 1. **Uniform `SignalStage<In, Out>` Contract:** Every DSP stage implements explicit `reconfigure(&mut self, cfg) -> Result<(), Error>`, `process_block(&mut self, input: &[In], output: &mut [Out]) -> Result<usize, Error>`, and `reset(&mut self)` methods.
 2. **MCU Static Dispatch (`enum DemodChain`):** On ESP32-P4 and STM32, algorithms are composed inside a static `enum` with pre-allocated state structs. Switching from `Wfm` to `Nfm`, `AmEnvelope`, `SsbWeaver`, or `RawIqPassthrough` requires zero heap allocation and executes deterministically via `reset()` + `reconfigure()`.
 3. **Linux SBC Flowgraph Bridge (FutureSDR):** On Orange Pi RV2 / Orange Pi 6 Plus / Rockchip RK3588, a thin generic wrapper adapts any `SignalStage` into a `FutureSDR` async `Block` (Volz, Koch & Bloessl, 2023), enabling multi-core scheduling and heterogeneous acceleration without rewriting Layer 2 math.
-4. **Reuse of Existing Safe DSP Primitives:** Layer 2 is explicitly structured to consume permissive, allocation-free Rust DSP building blocks where compatible (`rtcore-dsp`, `rtwin`, `TimeLessFFT` / `rtfft-rs`, `rtconv-simd`), gated by strict `MIT OR Apache-2.0` license compliance.
+4. **Reuse of Existing Safe DSP Primitives:** Layer 2 is explicitly structured to consume permissive, allocation-free Rust DSP building blocks where compatible (`rtcore-dsp`, `rtwin`, `TimeLessFFT` / `rtfft-rs`, `rtconv-simd`), gated by strict `Apache-2.0`/`MIT`/`MPL-2.0` license compliance.
 
 ---
 
@@ -93,9 +93,9 @@ Across ESP32-P4 (RISC-V with L1/L2 cache + GDMA), STM32H7 (Cortex-M7 with write-
 
 ---
 
-## 5. Multi-Vendor FPGA Gateware Architecture
+## 5. Multi-Vendor FPGA Gateware Architecture (Hybrid SystemVerilog + Amaranth)
 
-1. **Vendor-Neutral Core (`rtl/core/`):** Written in synthesizable SystemVerilog (IEEE 1800-2017 subset) with **AXI4-Stream** (`tdata`, `tvalid`, `tready`, `tlast`) between every DSP stage (`ddc_nco_cordic` $\to$ `ddc_cic_decimator` $\to$ `ddc_fir_comp` $\to$ `cdc_gray_async_fifo` $\to$ `iq_stream_framer`). Zero vendor primitives allowed in `rtl/core/`.
+1. **Vendor-Neutral Core (`rtl/core/`, `ADR-0007`):** Combines **Amaranth HDL (Python, `amaranth.lib.wiring`)** for math-driven parameterized DSP datapaths (`ddc_nco_cordic` $\to$ `ddc_cic_decimator` $\to$ `ddc_fir_comp`, plus optional Farrow/IFIR/FRM/QR-RLS blocks consuming pre-quantized `Q_{m.n}` manifests from `sim/oracles/`) with hand-authored **SystemVerilog (IEEE 1800-2017 subset)** for `cdc_gray_async_fifo.sv`, `iq_stream_framer.sv`, `ddc_core_top.sv`, and SVA formal boundaries. All stages communicate exclusively via **AXI4-Stream** (`tdata`, `tvalid`, `tready`, `tlast`). Zero vendor primitives allowed in `rtl/core/`.
 2. **Authoritative CSR Map (`spec/ddc_csr.rdl`):** Register addresses, bitfields, reset values, and access policies are authored once in SystemRDL 2.0 and generated for both FPGA (`PeakRDL-regblock`) and Rust (`driver-fpga-ddc`).
-3. **Thin Target Shells (`rtl/targets/<board>/`):** Isolate board clock generation (PLL/oscillator pass-through), reset synchronizers (async-assert / sync-deassert per clock domain), I/O buffers, and timing/pin constraints (`.lpf`, `.cst`/`.sdc`, `.xdc`, `.qsf`).
-4. **Build & Verification Orchestration:** Managed via **FuseSoC + Edalize** so the same core simulates under `Verilator`/`Cocotb`, proves properties under `SymbiYosys`, and synthesizes across `Yosys/nextpnr-ecp5`, `Yosys/nextpnr-himbaechel`, Gowin EDA, Vivado, and Quartus.
+3. **Thin Target Shells (`rtl/targets/<board>/`):** Pure SystemVerilog wrappers isolating board clock generation (PLL/oscillator pass-through), reset synchronizers (async-assert / sync-deassert per clock domain), I/O buffers, explicit DSP/BRAM primitive wrappers when required, and timing/pin constraints (`.lpf`, `.cst`/`.sdc`, `.xdc`, `.qsf`).
+4. **Build & Verification Orchestration:** Amaranth emits direct Yosys RTLIL (OSS CAD Suite) and clean Verilog managed via **FuseSoC + Edalize**, so the same core simulates under Amaranth's Python simulator and `Verilator`/`Cocotb`, proves properties under `SymbiYosys`, and synthesizes across `Yosys/nextpnr-ecp5`, `openXC7/nextpnr-xilinx`, `Yosys/nextpnr-himbaechel`, Gowin EDA, Vivado, and Quartus.

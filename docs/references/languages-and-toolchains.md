@@ -11,14 +11,15 @@ This document specifies every language standard, compiler/EDA toolchain, Rust cr
 | Language | Standard / Profile | Role in OpenStrata | Mandatory Rules & Official Reference |
 | :--- | :--- | :--- | :--- |
 | **Rust** | Edition 2024 (MSRV $\ge$ 1.85; `core::error::Error` in `no_std`) | Layers 0–4: `sdr-core`, `sdr-dsp`, portable drivers (`embedded-hal` 1.0), ESP32-P4 ESP-IDF adapter, STM32 & Linux SBC adapters | `#![no_std]` and `#![forbid(unsafe_code)]` in Layers 0–3; `unsafe` confined strictly to Layer 4 DMA/MMIO adapters and verified under Miri/audit. Ref: *The Rust Reference* & *Rust API Guidelines* (`https://rust-lang.github.io/api-guidelines/`). |
-| **SystemVerilog** | **IEEE Std 1800-2017 / 1800-2023** (strict vendor-neutral synthesizable subset) | `rtl/core/` (AXI4-S DDC pipeline), `rtl/bridges/`, `rtl/targets/` shells | `logic`, `always_ff @(posedge clk)` (`<=`), `always_comb` (`=` with top defaults), `localparam`. Zero vendor primitives in `rtl/core/`. Optional `sv2v` lowering when targeting legacy Verilog-only tools. |
+| **SystemVerilog** | **IEEE Std 1800-2017 / 1800-2023** (strict vendor-neutral synthesizable subset) | `rtl/targets/` silicon shells, `rtl/bridges/`, `rtl/core/` CDC FIFOs / structural top / PeakRDL CSR wiring, `sim/formal/` SVA proofs | `logic`, `always_ff @(posedge clk)` (`<=`), `always_comb` (`=` with top defaults), `localparam`. Zero vendor primitives in `rtl/core/`. Optional `sv2v` lowering when targeting legacy Verilog-only tools. |
+| **Amaranth HDL** | **Amaranth (Python 3.11+, `BSD-2-Clause`)** (`amaranth.lib.wiring`) | `rtl/core/` math-driven parameterized DSP datapaths (Hogenauer CIC, compensation/Half-Band/IFIR/FRM FIRs, Farrow ASRC, CORDIC, rounding/saturation, ROMs) (`ADR-0007`) | Zero vendor primitives; consume pre-quantized integer manifests from `sim/oracles/` (no implicit re-quantization); emit direct Yosys RTLIL and portable Verilog; audit post-synthesis DSP/BRAM packing. Ref: `https://amaranth-lang.org/`. |
 | **SystemRDL** | **Accellera SystemRDL 2.0** | `spec/ddc_csr.rdl` (Single Source of Truth for FPGA CSR registers) | Compiled via `PeakRDL-regblock` to SystemVerilog and exported to Rust register types. Ref: `https://www.accellera.org/downloads/standards/systemrdl`. |
-| **Python 3.11+** | Offline Verification & Co-Simulation Only | `sim/cocotb/` testbenches, `sim/oracles/` (`mpmath` `mp.dps >= 50`), convex/Remez/Farrow/spectral-factorization coefficient synthesis (`NumPy`/`SciPy`/`CVXPY`) | Never part of runtime embedded/FPGA execution. Deterministic seeded generators + `0 LSB` scoreboards. |
-| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & FIR Synthesis | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), Filip Remez, Olivier–Barnard PD Cholesky + Orchard–Willson minimum-phase factorization, Pareto FWL search | Optional complementary numerical oracle for `>128-bit` cross-checks and ABNT NBR 5891 reporting. |
+| **Python 3.11+** | Offline Verification, Co-Simulation & Amaranth RTL Generation | `sim/cocotb/` testbenches, `sim/oracles/` (`mpmath` `mp.dps >= 50`), convex/Remez/Farrow/spectral-factorization coefficient synthesis (`NumPy`/`SciPy`/`CVXPY`), `rtl/core/` Amaranth DSP generators | Never part of runtime embedded/FPGA execution. Deterministic seeded generators, hashed quantized manifests + `0 LSB` scoreboards. |
+| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & FIR Synthesis | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), Filip Remez, Olivier–Barnard PD Cholesky + Orchard–Willson minimum-phase factorization, Pareto FWL search | Exports deterministic pre-quantized `Q_{m.n}` manifests consumed by Amaranth generators; complementary numerical oracle for `>128-bit` cross-checks and ABNT NBR 5891 reporting. |
 
 ---
 
-## 2. Rust Crate Ecosystem (All Permissively Licensed `MIT OR Apache-2.0` Compatible)
+## 2. Rust Crate Ecosystem (All Permissively Licensed `Apache-2.0`/`MIT`/`MPL-2.0` Compatible)
 
 ### 2.1 Hardware Abstraction & Driver Layer
 * **`embedded-hal` (1.0.x)** & **`embedded-hal-async` (1.0.x)** — Platform-agnostic blocking/async traits (`I2c`, `SpiDevice`, `Pwm`, `DelayNs`). Verified via Context7 (`/rust-embedded/embedded-hal`).
@@ -39,8 +40,8 @@ This document specifies every language standard, compiler/EDA toolchain, Rust cr
 * **`FutureSDR`** (`https://github.com/FutureSDR/FutureSDR`, optional in `targets/linux-sbc`) — Async Rust SDR runtime for heterogeneous multi-core/FPGA execution (Volz, Koch & Bloessl, 2023).
 * **`seify` / `soapysdr`** (optional in `targets/host-sim` & `targets/linux-sbc`) — External SDR hardware validation harness.
 
-### 2.4 Reusable Safe DSP Building Blocks (Permissive Clean-Room Audit Required)
-Where dual-licensed `MIT OR Apache-2.0` (verified before adding to `Cargo.toml`), OpenStrata's Layer 2 (`sdr-dsp`) is designed to reuse safe, `#![no_std]`, `#![forbid(unsafe_code)]`, allocation-free Rust DSP primitives from the maintainer's ecosystem:
+### 2.4 Reusable Safe DSP Building Blocks (Permissive / `MPL-2.0` Clean-Room Audit Required)
+Where license-compatible (`Apache-2.0`/`MIT`/`MPL-2.0`, verified before adding to `Cargo.toml`), OpenStrata's Layer 2 (`sdr-dsp`) is designed to reuse safe, `#![no_std]`, `#![forbid(unsafe_code)]`, allocation-free Rust DSP primitives from the maintainer's ecosystem:
 * `SM-Acoustics/rtcore-dsp` — Fixed-point `Q1.15`/`Q1.31`, `Double64`, TPDF dither, SIMD primitives.
 * `SM-Acoustics/rtwin` — Spectral windows (Blackman-Harris, Kaiser, Flat-Top) + ENBW/CG/COLA metrology.
 * `SalatielBM22/TimeLessFFT` / `SM-Acoustics/rtfft-rs` — Allocation-free multi-ISA SIMD FFT/RFFT for waterfall PSD, PBFDAF, and fast convolution.
@@ -52,6 +53,7 @@ Where dual-licensed `MIT OR Apache-2.0` (verified before adding to `Cargo.toml`)
 
 | Category | Tool | Purpose & Target Coverage | Official Reference |
 | :--- | :--- | :--- | :--- |
+| **Parameterized DSP RTL Generation** | **Amaranth HDL** (`amaranth` + `amaranth.lib.wiring`) | Generates math-driven DSP datapaths (`rtl/core/`), emits native Yosys RTLIL & portable Verilog, and runs fast Python unit simulation alongside `mpmath` oracles (`ADR-0007`) | `https://amaranth-lang.org/` |
 | **Build Orchestration** | **FuseSoC + Edalize** | Single `.core` manifest driving sim, formal, and multi-vendor P&R | `https://fusesoc.readthedocs.io/` |
 | **CSR Generation** | **PeakRDL + `PeakRDL-regblock`** | Compiles `spec/ddc_csr.rdl` (SystemRDL 2.0) $\to$ SystemVerilog CSR + Rust docs/maps | `https://peakrdl.readthedocs.io/` |
 | **Lint & Fast Sim** | **Verilator** (`--lint-only -Wall --trace-fst`) | Static RTL lint + cycle-accurate C++/Python co-simulation | `https://verilator.org/` |
