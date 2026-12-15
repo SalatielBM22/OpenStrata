@@ -15,7 +15,7 @@ This document specifies every language standard, compiler/EDA toolchain, Rust cr
 | **Amaranth HDL** | **Amaranth (Python 3.11+, `BSD-2-Clause`)** (`amaranth.lib.wiring`) | `rtl/core/` math-driven parameterized DSP datapaths (Hogenauer CIC, compensation/Half-Band/IFIR/FRM FIRs, Farrow ASRC, CORDIC, rounding/saturation, ROMs) (`ADR-0007`) | Zero vendor primitives; consume pre-quantized integer manifests from `sim/oracles/` (no implicit re-quantization); emit direct Yosys RTLIL and portable Verilog; audit post-synthesis DSP/BRAM packing. Ref: `https://amaranth-lang.org/`. |
 | **SystemRDL** | **Accellera SystemRDL 2.0** | `spec/ddc_csr.rdl` (Single Source of Truth for FPGA CSR registers) | Compiled via `PeakRDL-regblock` to SystemVerilog and exported to Rust register types. Ref: `https://www.accellera.org/downloads/standards/systemrdl`. |
 | **Python 3.11+** | Offline Verification, Co-Simulation & Amaranth RTL Generation | `sim/cocotb/` testbenches, `sim/oracles/` (`mpmath` `mp.dps >= 50`), convex/Remez/Farrow/spectral-factorization coefficient synthesis (`NumPy`/`SciPy`/`CVXPY`), `rtl/core/` Amaranth DSP generators | Never part of runtime embedded/FPGA execution. Deterministic seeded generators, hashed quantized manifests + `0 LSB` scoreboards. |
-| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & FIR Synthesis | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), Filip Remez, Olivier–Barnard PD Cholesky + Orchard–Willson minimum-phase factorization, Pareto FWL search | Exports deterministic pre-quantized `Q_{m.n}` manifests consumed by Amaranth generators; complementary numerical oracle for `>128-bit` cross-checks and ABNT NBR 5891 reporting. |
+| **Julia 1.10+ (Optional)** | High-Precision Offline Oracle & FIR/Multirate Compiler (`SalatielBM22/ScientificFIRCompiler`, `MPL-2.0`/`Apache-2.0`) | `sim/oracles/` (`BigFloat` $\ge$ 256-bit), Filip Remez, Clarabel convex autocorrelation + Olivier–Barnard PD Cholesky + Orchard–Willson minimum-phase factorization, HiGHS sparse/FWL MILP, Vaidyanathan–Nguyen Half-Band, Hogenauer CIC + inverse-sinc compensation, Vesma–Saramäki Modified/Transposed Farrow ASRC | Exports deterministic pre-quantized `Q_{m.n}` manifests conforming to `spec/dsp-coeff-manifest.schema.json` (v0.1.0) with Julia/Python byte-identical `payloadSha256` + `tapsBinarySha256` verified by Amaranth generators. Ref: `https://github.com/SalatielBM22/ScientificFIRCompiler`. |
 
 ---
 
@@ -46,6 +46,7 @@ Where license-compatible (`Apache-2.0`/`MIT`/`MPL-2.0`, verified before adding t
 * `SM-Acoustics/rtwin` — Spectral windows (Blackman-Harris, Kaiser, Flat-Top) + ENBW/CG/COLA metrology.
 * `SalatielBM22/TimeLessFFT` / `SM-Acoustics/rtfft-rs` — Allocation-free multi-ISA SIMD FFT/RFFT for waterfall PSD, PBFDAF, and fast convolution.
 * `SM-Acoustics/rtconv-simd` — Partitioned FIR/convolution for VSB SAW equalization and adaptive frequency-domain blocks.
+* `SalatielBM22/ScientificFIRCompiler` (`MPL-2.0` + `Apache-2.0`) — Offline Julia `>128-bit` FIR/phase/CIC-compensation/Half-Band/Farrow ASRC compiler emitting contract-verified `spec/dsp-coeff-manifest.schema.json` (v0.1.0) manifests for Amaranth HDL (`rtl/core/`) and fixed-point `sdr-dsp` stages (`https://github.com/SalatielBM22/ScientificFIRCompiler`).
 
 ---
 
