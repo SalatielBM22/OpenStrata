@@ -34,7 +34,7 @@ All references below are separated strictly into **Peer-Reviewed International L
 21. **Pei, S.-C., & Jaw, S.-B.** (1989). *Computation of Discrete Hilbert Transform Through Fast Hartley Transform*. IEEE TCAS, 36(9), 1251–1252.
 22. **Pei, S.-C., & Lin, H.-S.** (2006). *Minimum-Phase FIR Filter Design Using Real Cepstrum*. IEEE TCAS-II, 53(10), 1113–1117. DOI: `10.1109/TCSII.2006.882193`.
 23. **Damera-Venkata, N., Evans, B. L., & McCaslin, S. R.** (2000). *Design of Optimal Minimum-Phase Digital FIR Filters Using Discrete Hilbert Transforms*. IEEE TSP, 48(5), 1491–1495. DOI: `10.1109/78.840000`.
-24. **Olivier, J. C., & Barnard, E.** (2022). *Strictly positive-definite banded Cholesky warm-start for minimum-phase FIR spectral factorization*. IET Signal Processing. DOI: `10.1049/sil2.12166`.
+24. **Olivier, J. C., & Barnard, E.** (2022). *Minimum phase finite impulse response filter design*. IET Signal Processing. DOI: `10.1049/sil2.12166`.
 25. **Orchard, H. J., & Willson, A. N., Jr.** (2003). *On the computation of a minimum-phase spectral factor*. IEEE TCAS-I, 50(3), 365–375.
 26. **Wilson, G.** (1969). *Factorization of the Covariance Generating Function of a Pure Moving Average Process*. SIAM J. Numer. Anal., 6(1), 1–7.
 27. **Vaidyanathan, P. P., & Nguyen, T. Q.** (1987). *A "trick" for the design of FIR half-band filters*. IEEE TASSP, 35(4), 476–484.
@@ -45,7 +45,7 @@ All references below are separated strictly into **Peer-Reviewed International L
 32. **Kodek, D. M.** (1980). *Design of Optimal Finite Wordlength FIR Digital Filters Using Integer Programming Techniques*. IEEE TASSP. DOI: `10.1109/TASSP.1980.1163407`.
 33. **Voronenko, Y., & Püschel, M.** (2007). *Multiplierless Multiple Constant Multiplication* (`Hcub`). ACM TALG, 3(2). DOI: `10.1145/1240233.1240234`.
 34. **White, S. A.** (1989). *Applications of Distributed Arithmetic to Digital Signal Processing* (`DA-OBC`). IEEE ASSP Mag. DOI: `10.1109/53.29648`.
-35. **Karpinski, M., et al.** (2024). *Exact FWL FIR optimization via MILP*. Digital Signal Processing. DOI: `10.1016/j.dsp.2023.104275`.
+35. **Kodek, D. M.** (2024). *An algorithm for the design of optimal finite wordlength FIR filters*. Digital Signal Processing, 144, Article 104275. DOI: `10.1016/j.dsp.2023.104275`.
 36. **Parhi, K. K.** (1999). *VLSI Digital Signal Processing Systems: Design and Implementation*. John Wiley & Sons.
 
 ### 1.3 Signal Interpolation, Arbitrary Resampling (ASRC), GPR & Compressed Sensing

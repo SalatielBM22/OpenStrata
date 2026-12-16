@@ -36,7 +36,7 @@ Because `LFE5U-25F` has 28 `sysDSP` slices and `XC7A50T` has 120 `DSP48E1` slice
 | **Iterated FFA** (Mou & Duhamel, 1991; Parker & Parhi, 1997) | Nested 2-parallel Karatsuba/CRT decomposition ($L = 2^k$ parallel outputs) | $(3/4)^k N$ mults/sample (`-25%` @ $L=2$, `-43.75%` @ $L=4$) | `XC7A50T` wideband parallel paths |
 | **Cascaded Complementary Channelizer** (Hao et al., 2023) | Multi-stage complementary subfilters + multiplexer stitching | ~8× fewer mults vs. DFTFB; dynamic non-uniform bandwidths | `XC7A50T` multi-channel SDR upgrade |
 | **Sparse Reweighted-$L_1$ FIR** (Baran, Wei & Oppenheim, 2010) | Iterative LP $w_n^{(k+1)} = 1/(|h_n^{(k)}| + \epsilon)$ | `20%–50%` zero taps beyond Half-Band zeros | DSP-constrained `LFE5U-25F` / `GW5A-25` |
-| **FWL MILP + MCM (`RAG-n`/`Hcub`) / DA-OBC** | Exact integer-tap optimization (Kodek 1980; Karpinski 2024) + shift-add DAGs (Voronenko & Püschel 2007) / OBC LUTs (White 1989) | Eliminates direct quantization stopband loss (`6–20 dB`) and eliminates DSP slices where needed | Multiplierless FPGA stages |
+| **FWL MILP + MCM (`RAG-n`/`Hcub`) / DA-OBC** | Exact integer-tap optimization (Kodek 1980, 2024) + shift-add DAGs (Voronenko & Püschel 2007) / OBC LUTs (White 1989) | Eliminates direct quantization stopband loss (`6–20 dB`) and eliminates DSP slices where needed | Multiplierless FPGA stages |
 
 *Mandatory Invariant:* Every quantization (`f64` $\to$ `f32` / `Q1.23` / `Q1.15` / CSD) or sparse pruning creates a **new realization** that must be re-verified directly from realized $h[n]$ on a dense grid ($\ge 8N\text{–}16N$).
 
