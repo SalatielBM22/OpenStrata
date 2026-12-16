@@ -27,7 +27,7 @@ All references below are separated strictly into **Peer-Reviewed International L
 14. **Adams, J. W.** (1991). *FIR digital filters with least-squares stopbands subject to peak-gain constraints*. IEEE Trans. Circuits Syst., 38(4), 376–388.
 15. **Selesnick, I. W., Lang, M., & Burrus, C. S.** (1996). *Constrained least square design of FIR filters without specified transition bands*. IEEE TSP, 44(8), 1879–1892.
 16. **Karam, L. J., & McClellan, J. H.** (1995). *Complex Chebyshev Approximation for FIR Filter Design*. IEEE TCAS-II, 42(3), 207–216. DOI: `10.1109/82.372870`.
-17. **Wu, W., Gao, X., & Teo, K. L.** (2013). *Low group-delay FIR filter design*. Signal Processing, 93(7), 1764–1772. DOI: `10.1016/j.sigpro.2013.01.015`.
+17. **Wu, C., Gao, D. Y., & Teo, K. L.** (2013). *A direct optimization method for low group delay FIR filter design*. Signal Processing, 93(7), 1764–1772. DOI: `10.1016/j.sigpro.2013.01.015`.
 18. **Wu, S.-P., Boyd, S., & Vandenberghe, L.** (1998). *FIR Filter Design via Spectral Factorization and Convex Optimization*. In *Applied and Computational Control, Signals, and Circuits*, Vol. 1, Birkhäuser.
 19. **Herrmann, O., & Schüssler, H. W.** (1970). *Design of nonrecursive digital filters with minimum phase*. Electronics Letters, 6(11), 329–330. DOI: `10.1049/el:19700232`.
 20. **Mian, G. A., & Nainer, A. P.** (1982). *A Fast Procedure to Design Equiripple Minimum-Phase FIR Filters*. IEEE TCAS, CAS-29(5), 327–331.
@@ -38,8 +38,8 @@ All references below are separated strictly into **Peer-Reviewed International L
 25. **Orchard, H. J., & Willson, A. N., Jr.** (2003). *On the computation of a minimum-phase spectral factor*. IEEE TCAS-I, 50(3), 365–375.
 26. **Wilson, G.** (1969). *Factorization of the Covariance Generating Function of a Pure Moving Average Process*. SIAM J. Numer. Anal., 6(1), 1–7.
 27. **Vaidyanathan, P. P., & Nguyen, T. Q.** (1987). *A "trick" for the design of FIR half-band filters*. IEEE TASSP, 35(4), 476–484.
-28. **Neuvo, Y., Dong, C.-Y., & Mitra, S. K.** (1984). *Interpolated finite impulse response filters*. IEEE TASSP, 32(3), 563–570.
-29. **Lim, Y. C.** (1986). *Frequency-response masking approach for the synthesis of sharp linear phase digital filters*. IEEE TCAS, 33(4), 357–364.
+28. **Neuvo, Y., Dong, C.-Y., & Mitra, S. K.** (1984). *Interpolated finite impulse response filters*. IEEE TASSP, 32(3), 563–570. DOI: `10.1109/TASSP.1984.1164348`.
+29. **Lim, Y. C.** (1986). *Frequency-response masking approach for the synthesis of sharp linear phase digital filters*. IEEE TCAS, 33(4), 357–364. DOI: `10.1109/TCS.1986.1085930`.
 30. **Mou, Z.-J., & Duhamel, P.** (1991). *Short-length FIR filters and their use in fast nonrecursive filtering*. IEEE TSP, 39(6), 1322–1332.
 31. **Baran, T., Wei, D., & Oppenheim, A. V.** (2010). *Linear Programming Algorithms for Sparse Filter Design*. IEEE TSP, 58(3), 1605–1617.
 32. **Kodek, D. M.** (1980). *Design of Optimal Finite Wordlength FIR Digital Filters Using Integer Programming Techniques*. IEEE TASSP. DOI: `10.1109/TASSP.1980.1163407`.
